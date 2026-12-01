@@ -1,5 +1,7 @@
 # MDA Announcements
 
+## Ad
+
 Try [NIKKE CDK Tools](https://nikke.hayasa.link/#/announcement) to browse gift code announcements, manage accounts, and redeem codes in one place.
 
 ## PC Setup

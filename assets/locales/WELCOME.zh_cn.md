@@ -1,12 +1,14 @@
 # MDA 公告
 
+## 广告
+
 推荐试试 [NIKKE CDK Tools](https://nikke.hayasa.link/#/announcement)，查看兑换码公告、管理账号和兑换 CDK，领取福利更方便。
 
 ## PC 端使用说明
 
 目前 MDA 的 PC 端**仅支持 AAA 操控模式**。使用前，请先安装 **Interception 驱动**，并在连接设置中选择 **AAA**。
 
-**Interception 一键安装包（ZIP）**可通过以下渠道获取：
+**Interception 一键安装包（ZIP）** 可通过以下渠道获取：
 
 - [百度网盘](https://pan.baidu.com/s/1e2VO4i0U28Q3py6-Yp6qVg?pwd=apyj)（提取码 `apyj`）
 - [夸克网盘](https://pan.quark.cn/s/b6aad7389f63?pwd=AFAY)（提取码 `AFAY`）
