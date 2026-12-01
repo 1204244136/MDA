@@ -69,6 +69,22 @@
             "[JumpBack]CommonClickBlank"
         ]
     },
+    "CommonRecruitResultFlow": {
+        "desc": "招募结果结算流程", // 命中确认按钮或 SKIP 时接管招募收尾，供开宝箱与活动签到等混合领奖复用
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "CommonConfirmRecruitVisible",
+                    "CommonSkipPlot"
+                ]
+            }
+        },
+        "next": [
+            "[JumpBack]CommonSettleRecruit",
+            "CommonConfirmRecruit"
+        ]
+    },
     "CommonClickNextRecruit": {
         "desc": "切换下一个招募卡池",
         "max_hit": 15,

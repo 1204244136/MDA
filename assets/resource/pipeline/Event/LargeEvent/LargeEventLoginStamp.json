@@ -46,8 +46,7 @@
         "post_wait_freezes": 1000,
         "next": [
             "[JumpBack]CommonConfirmReward",
-            "[JumpBack]CommonSkipPlot",
-            "[JumpBack]CommonConfirmRecruit", // 签到奖励的确认弹窗与招募结果页共用同一个确认按钮
+            "[JumpBack]CommonRecruitResultFlow", // 签到赠送妮姬时复用招募演出跳过与结果确认流程
             "LargeEventGoBack"
         ]
     }
