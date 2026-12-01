@@ -141,6 +141,13 @@ class NavigationRun:
         self.reward_progress = 0
         self.reward_open = "info"
         self.reward_delay = 0
+        self.cashshop_intercept = None
+        self.cashshop_loading_steps = 0
+        self.cashshop_retry_to = "cashshop"
+        self.cashshop_retry_plans = None
+        self.cashshop_retry_spinner_steps = 0
+        self.cashshop_post_retry_delay_polls = 0
+        self.free_state_intercept = None
         self.frozen, self.extra_visible = False, set()
         self.recognition_count = 0
         self.controller = self.tasker = None
@@ -186,11 +193,13 @@ class NavigationRun:
             return True
         pages = {
             "CommonArkEntered": {"ark", "arena_reward_info"},
+            "__CommonArkTitleTight": {"ark", "arena_reward_info"},
+            "__CommonArkTitleWide": {"ark", "arena_reward_info"},
             "CommonArkCornerVisible": {"arena", "interception", "simulation", "tower"},
-            "CommonArkVisible": {"hall"},
-            "CommonBellIconVisible": {"hall"},
-            "CommonMailIconVisible": {"hall"},
-            "CommonFreeStateVisible": {"hall"},
+            "CommonArkVisible": {"hall", "hall_dimmed"},
+            "CommonBellIconVisible": {"hall", "hall_dimmed"},
+            "CommonMailIconVisible": {"hall", "hall_dimmed"},
+            "CommonFreeStateVisible": {"hall", "hall_dimmed"},
             "CommonEnterOutpost": {"hall"},
             "OutpostMainPageEntered": {"outpost"},
             "ArkEnterArena": {"ark"},
@@ -211,18 +220,19 @@ class NavigationRun:
             "InterceptionMainPageEntered": {"interception"},
             "SimulationRoomMainPageEntered": {"simulation"},
             "TribeTowerSelectPageEntered": {"tower"},
-            "CommonClickHomeButton": {"unknown", "outpost", "arena", "interception", "simulation", "tower"},
+            "CommonClickHomeButton": {"unknown", "outpost", "arena", "interception", "simulation", "tower", "shop"},
             "CommonClickHall": {"unknown", "outpost", "arena", "interception", "simulation", "tower"},
             "CommonClickFreeState": {"hall"},
             "CommonNoticeVisible": {"hall_notice"},
-            "CommonClosePage": {"hall_notice", "arena_reward_info"},
+            "CommonClosePage": {"hall_notice", "arena_reward_info", "hall_dimmed"},
             "CommonConfirmAction": {"arena_reward_info"},
-            "CommonConfirmReward": {"arena_reward_popup"},
+            "CommonConfirmReward": {"arena_reward_popup", "hall_reward"},
             "ArenaSpecialRewardInfoVisible": {"arena_reward_info"},
             "ArenaSpecialRewardResultVisible": {"arena_reward_popup"},
             "ArenaSpecialRewardArkTitleBright": {"ark"},
             "ShopMainPageEntered": {"shop"},
             "HallEnterShop": {"hall"},
+            "HallEnterCashShop": {"hall", "hall_dimmed"},
             "FriendManagementOnFriendPage": {"friend"},
             "FriendManagementClickFriendEntry": {"hall"},
             "AdviseMainPageEntered": {"advise"},
@@ -232,11 +242,24 @@ class NavigationRun:
             # shop has the ordinary package tab required by ResumeFlow.
             "CashShopMainPageEntered": {"shop", "cashshop"},
             "ShopChooseOrdinaryPackage": {"cashshop"},
+            "CashShopNetworkErrorVisible": {"cashshop_network_error"},
+            "CashShopNetworkRetryButtonVisible": {"cashshop_network_error"},
             "SynchroDeviceEntered": {"synchro"},
             "RecycleRoomEntered": {"recycle"},
+            "CommandCenterEntered": {"command_center"},
         }
         if name == "ArenaSpecialRewardBadgeVisible":
             return self.page == "ark" and self.reward_progress >= 50
+        if name == "CashShopLoadingSpinnerVisible":
+            if self.cashshop_retry_spinner_steps > 0:
+                self.cashshop_retry_spinner_steps -= 1
+                return True
+            return False
+        if name == "CashShopMainPageEntered" and self.page == "cashshop_post_retry_loading":
+            if self.cashshop_post_retry_delay_polls > 0:
+                self.cashshop_post_retry_delay_polls -= 1
+                return False
+            self.page = "cashshop"
         return self.page in pages.get(name, set())
 
     def recognize(self, context, task_id, name, custom, params, image, roi, trans, out_box, out_detail):
@@ -273,7 +296,10 @@ class NavigationRun:
                 self.page = "ark"
             elif node in targets:
                 if not self.frozen:
-                    self.page = targets[node]
+                    if node == "CommonClickFreeState" and self.free_state_intercept:
+                        self.page, self.free_state_intercept = self.free_state_intercept, None
+                    else:
+                        self.page = targets[node]
             elif node == "ArenaClaimSpecialReward":
                 if self.reward_open == "info":
                     self.page = "arena_reward_info"
@@ -288,10 +314,28 @@ class NavigationRun:
                 self.page = "ark"  # 结算后直接回方舟，外层百分比暂未刷新。
             elif node == "CommonConfirmAction":
                 pass  # 独立公共确认动作，用于核实其预算未被 And 引用消耗。
+            elif node == "CommonConfirmReward":
+                if self.page == "hall_reward":
+                    self.page = "hall_dimmed"
+            elif node == "HallEnterCashShop":
+                if not self.frozen:
+                    if self.cashshop_intercept:
+                        self.page, self.cashshop_intercept = self.cashshop_intercept, None
+                    elif self.page == "hall_dimmed":
+                        # 压暗态下入口仍命中：点一次退出 VOLT TRIP 回大厅，下一轮再点即进店
+                        self.page = "hall"
+                    else:
+                        self.page = "cashshop"
+            elif node == "CashShopRetryNetworkError":
+                if not self.frozen:
+                    if self.cashshop_retry_plans:
+                        self.page, self.cashshop_retry_spinner_steps = self.cashshop_retry_plans.pop(0)
+                    else:
+                        self.page = self.cashshop_retry_to
             elif node == "CommonClickBlank":
                 pass  # Existing interception entry popup dismissal.
             elif node in {"ArenaMain", "OutpostMain", "InterceptionMain", "SimulationRoomMain", "TribeTowerMain",
-                          "AdviseMain", "CashShopMain", "AccountNurturingMain"}:
+                          "AdviseMain", "CashShopMain", "AccountNurturingMain", "RedDotClearMain"}:
                 pass  # RuntimeQuotaCheck boundary.
             else:
                 return self.unexpected(f"unexpected business action: {node}")
@@ -311,13 +355,27 @@ class NavigationRun:
                 self.reward_delay -= 1
                 if self.reward_delay == 0:
                     self.page = "arena_reward_popup"
+            elif node == "CashShopWaitEntry" and self.cashshop_loading_steps:
+                self.cashshop_loading_steps -= 1
+                if self.cashshop_loading_steps == 0 and self.page == "loading":
+                    self.page = "cashshop"
         elif message == b"Node.PipelineNode.Failed":
             self.failed_nodes.append(json.loads(details)["name"])
 
     def run(self, entry, page, *, missing=(), reward=False, extra=None, frozen=False, visible=(),
-            reward_progress=100, reward_open="info", reward_delay=0):
+            reward_progress=100, reward_open="info", reward_delay=0,
+            cashshop_intercept=None, cashshop_loading_steps=0, cashshop_retry_to="cashshop",
+            cashshop_retry_plans=None, cashshop_post_retry_delay_polls=0,
+            free_state_intercept=None):
         self.page, self.reward, self.missing = page, reward, set(missing)
         self.reward_progress, self.reward_open, self.reward_delay = reward_progress, reward_open, reward_delay
+        self.cashshop_intercept = cashshop_intercept
+        self.cashshop_loading_steps = cashshop_loading_steps
+        self.cashshop_retry_to = cashshop_retry_to
+        self.cashshop_retry_plans = list(cashshop_retry_plans) if cashshop_retry_plans else None
+        self.cashshop_retry_spinner_steps = 0
+        self.cashshop_post_retry_delay_polls = cashshop_post_retry_delay_polls
+        self.free_state_intercept = free_state_intercept
         self.frozen, self.extra_visible = frozen, set(visible)
         self.completed.clear()
         self.actions.clear()
@@ -520,6 +578,97 @@ def check_behaviors(run):
     count += 1
     print("[PASS] 付费商店复用同时要求标题与普通礼包，百货标题单独命中不放行")
 
+    cash_main_boundary = cash_boundary
+    assert run.run("CashShopMain", "hall_dimmed", extra=cash_main_boundary) == SUCCEEDED, run.completed
+    assert run.page == "cashshop"
+    assert run.actions == ["CashShopMain", "HallEnterCashShop", "HallEnterCashShop"], run.actions
+    assert "SceneEnterHall" not in run.completed
+    count += 1
+    print("[PASS] VOLT TRIP 压暗大厅时连点付费商店先退弹窗再进店，无需额外遮暗节点")
+
+    assert run.run("CashShopMain", "hall", cashshop_intercept="hall_reward", extra=cash_main_boundary) == SUCCEEDED, run.completed
+    assert run.page == "cashshop"
+    assert run.actions == ["CashShopMain", "HallEnterCashShop", "CommonConfirmReward",
+                           "HallEnterCashShop", "HallEnterCashShop"], run.actions
+    assert "CashShopWaitEntry" not in run.completed
+    count += 1
+    assert run.run("CashShopMain", "hall_reward", extra=cash_main_boundary) == SUCCEEDED, run.completed
+    assert run.page == "cashshop"
+    assert run.actions == ["CashShopMain", "CommonConfirmReward", "CommonClosePage", "CommonClickFreeState",
+                           "CommonClosePage", "HallEnterCashShop"], run.actions
+    count += 1
+    print("[PASS] 每日探索奖励弹窗出现时可立即领取恢复，入口前后触发均可继续进店")
+
+    assert run.run("CashShopMain", "hall", cashshop_intercept="loading", cashshop_loading_steps=2,
+                   extra=cash_main_boundary) == SUCCEEDED, run.completed
+    assert run.page == "cashshop" and run.actions == ["CashShopMain", "HallEnterCashShop"], run.actions
+    assert run.completed.count("CashShopWaitEntry") == 2
+    assert "SceneEnterHall" not in run.completed, run.completed
+    count += 1
+    print("[PASS] 正常黑屏加载期通过 CashShopWaitEntry 等待进店，不会被 SceneEnterHall 误退出")
+
+    assert run.run("CashShopMain", "hall", cashshop_intercept="unknown", extra=cash_main_boundary) == SUCCEEDED, run.completed
+    assert run.page == "cashshop"
+    assert run.completed.count("CashShopWaitEntry") == 4
+    assert run.actions == ["CashShopMain", "HallEnterCashShop", "CommonClickHomeButton", "CommonClickFreeState",
+                           "CommonClosePage", "HallEnterCashShop"], run.actions
+    count += 1
+    print("[PASS] 误入未知页面超过加载等待预算后经 CashShopRecoverHall 回大厅重进")
+
+    assert run.run("CashShopMain", "shop", extra=cash_main_boundary) == SUCCEEDED, run.completed
+    assert run.page == "cashshop"
+    assert run.actions == ["CashShopMain", "CommonClickHomeButton", "CommonClickFreeState", "CommonClosePage",
+                           "HallEnterCashShop"], run.actions
+    count += 1
+    assert run.run("CashShopMain", "hall", missing={"HallEnterCashShop"}, extra=cash_main_boundary) == FAILED
+    assert run.actions == ["CashShopMain"] and run.recognition_count < 50000, (run.actions, run.recognition_count)
+    assert "SceneEnterHall" not in run.completed
+    count += 1
+    print("[PASS] 在百货商店时不误认并可回大厅进付费商店；大厅缺失付费商店入口时有界失败不空转")
+
+    retry_no = {**cash_main_boundary, **option_overrides("CashShop.json", CashShopNetworkRetry="No")}
+    assert run.run("CashShopMain", "hall", cashshop_intercept="cashshop_network_error", extra=retry_no) == FAILED
+    assert run.page == "cashshop_network_error"
+    assert run.actions == ["CashShopMain", "HallEnterCashShop"], run.actions
+    assert "CashShopRetryNetworkError" not in run.completed and "SceneEnterHall" not in run.completed
+    count += 1
+    retry_yes = {**cash_main_boundary, **option_overrides("CashShop.json", CashShopNetworkRetry="Yes")}
+    assert run.run("CashShopMain", "hall", cashshop_intercept="cashshop_network_error", extra=retry_yes) == SUCCEEDED
+    assert run.page == "cashshop"
+    assert run.actions == ["CashShopMain", "HallEnterCashShop", "CashShopRetryNetworkError"], run.actions
+    count += 1
+    assert run.run("CashShopMain", "hall", cashshop_intercept="cashshop_network_error",
+                   cashshop_retry_plans=[("cashshop_network_error", 3), ("cashshop", 0)],
+                   extra=retry_yes) == SUCCEEDED, run.completed
+    assert run.page == "cashshop"
+    assert run.actions == ["CashShopMain", "HallEnterCashShop",
+                           "CashShopRetryNetworkError", "CashShopRetryNetworkError"], run.actions
+    assert run.cashshop_retry_spinner_steps == 0
+    assert "CashShopNetworkErrorRetrySettled" in run.completed
+    count += 1
+    assert run.run("CashShopMain", "hall", cashshop_intercept="cashshop_network_error",
+                   cashshop_retry_to="cashshop_post_retry_loading",
+                   cashshop_post_retry_delay_polls=2,
+                   extra=retry_yes) == SUCCEEDED, run.completed
+    assert run.page == "cashshop"
+    assert run.actions == ["CashShopMain", "HallEnterCashShop", "CashShopRetryNetworkError"], run.actions
+    assert "CashShopNetworkErrorRetrySettled" in run.completed
+    count += 1
+    assert run.run("CashShopMain", "hall", cashshop_intercept="cashshop_network_error",
+                   cashshop_retry_plans=[("cashshop_network_error", 2), ("cashshop_network_error", 2)],
+                   extra=retry_yes) == FAILED
+    assert run.page == "cashshop_network_error"
+    assert run.actions == ["CashShopMain", "HallEnterCashShop",
+                           "CashShopRetryNetworkError", "CashShopRetryNetworkError"], run.actions
+    count += 1
+    print("[PASS] 付费商店网络异常重试开关按预期生效，加载转圈期间不耗尽第二次重试，持续失败最多重试2次后熔断")
+
+    assert run.run("CommonReturnHall", "hall", free_state_intercept="hall_reward") == SUCCEEDED, run.completed
+    assert run.page == "hall"
+    assert run.actions == ["CommonClickFreeState", "CommonConfirmReward", "CommonClosePage"], run.actions
+    count += 1
+    print("[PASS] 进入大厅点击自由状态后遇到迟到的每日探索奖励弹窗可先领奖再关闭底层窗口")
+
     outpost_disabled = option_overrides("Outpost.json", DefenseRewards="No", BulletinBoard="No", BriefEncounter="No")
     # These leaf probes would match if the declared options did not disable the
     # corresponding task entries; callback failure would expose a leaked action.
@@ -545,6 +694,77 @@ def check_behaviors(run):
         assert "SceneEnterHall" not in run.completed and "SceneEnterOutpost" not in run.completed
         count += 1
     print("[PASS] 同步器与循环室养成从前哨基地/目标子页直接复用，不绕大厅")
+
+    for entry in ("AccountNurturingSynchroDeviceEnhance", "AccountNurturingRecycleRoomUpgrade"):
+        assert run.run(entry, "hall") == SUCCEEDED, (entry, run.completed)
+        assert run.page == "hall" and not run.actions, (entry, run.actions)
+        assert "SceneEnterOutpost" not in run.completed, (entry, run.completed)
+        count += 1
+
+        assert run.run(entry, "hall", visible={"CommonOutpostRedDotVisible"}) == SUCCEEDED, (entry, run.completed)
+        assert run.page == "outpost" and run.actions == ["__ScenePrivateClickOutpost"], (entry, run.actions)
+        assert "SceneEnterOutpost" in run.completed, (entry, run.completed)
+        count += 1
+
+        assert run.run(entry, "unknown") == SUCCEEDED, (entry, run.completed)
+        assert run.page == "hall" and "SceneEnterOutpost" not in run.completed, (entry, run.page, run.completed)
+        count += 1
+
+        assert run.run(entry, "unknown", visible={"CommonOutpostRedDotVisible"}) == SUCCEEDED, (entry, run.completed)
+        assert run.page == "outpost" and "SceneEnterOutpost" in run.completed, (entry, run.page, run.completed)
+        count += 1
+
+    assert run.run("AccountNurturingMain", "hall") == SUCCEEDED, run.completed
+    assert run.page == "hall" and run.actions == ["AccountNurturingMain"], run.actions
+    assert "SceneEnterOutpost" not in run.completed, run.completed
+    count += 1
+
+    assert run.run("AccountNurturingMain", "hall", visible={"CommonOutpostRedDotVisible"}) == SUCCEEDED, run.completed
+    assert run.actions.count("__ScenePrivateClickOutpost") == 2, run.actions
+    assert "SceneEnterOutpostOnRedDot" in run.completed, run.completed
+    count += 1
+    print("[PASS] 同步器与循环室养成在大厅无前哨角标时不进前哨基地，有角标时才进入")
+
+    # 清除指挥中心红点：大厅前哨基地无红点/New 时直接跳过，不进入前哨基地；有角标时才进场。
+    assert run.run("RedDotClearCommandCenter", "hall") == SUCCEEDED, run.completed
+    assert run.page == "hall" and not run.actions, run.actions
+    assert "SceneEnterOutpost" not in run.completed, run.completed
+    count += 1
+
+    assert run.run("RedDotClearCommandCenter", "hall", visible={"CommonOutpostRedDotVisible"}) == SUCCEEDED, run.completed
+    assert run.page == "outpost" and run.actions == ["__ScenePrivateClickOutpost"], run.actions
+    assert "SceneEnterOutpost" in run.completed, run.completed
+    count += 1
+
+    assert run.run("RedDotClearCommandCenter", "outpost") == SUCCEEDED, run.completed
+    assert run.page == "outpost" and not run.actions, run.actions
+    assert "SceneEnterHall" not in run.completed and "SceneEnterOutpost" not in run.completed
+    count += 1
+
+    assert run.run("RedDotClearCommandCenter", "command_center",
+                   extra={"CommandCenterFlow": {"next": []}}) == SUCCEEDED, run.completed
+    assert run.page == "command_center" and not run.actions, run.actions
+    assert "SceneEnterHall" not in run.completed and "SceneEnterOutpost" not in run.completed
+    count += 1
+
+    assert run.run("RedDotClearCommandCenter", "unknown") == SUCCEEDED, run.completed
+    assert run.page == "hall" and "SceneEnterOutpost" not in run.completed, (run.page, run.completed)
+    count += 1
+
+    assert run.run("RedDotClearCommandCenter", "unknown", visible={"CommonOutpostRedDotVisible"}) == SUCCEEDED, run.completed
+    assert run.page == "outpost" and "SceneEnterOutpost" in run.completed, (run.page, run.completed)
+    count += 1
+
+    reddot_no_cc = option_overrides("RedDotClear.json", RedDotClearCommandCenter="No")
+    assert run.run("RedDotClearMain", "hall", visible={"CommonOutpostRedDotVisible"}, extra=reddot_no_cc) == SUCCEEDED, run.completed
+    assert run.page == "hall" and "SceneEnterOutpost" not in run.completed, (run.page, run.completed)
+    assert "RedDotClearCommandCenter" not in run.completed, run.completed
+    count += 1
+
+    assert run.run("RedDotClearMain", "hall") == SUCCEEDED, run.completed
+    assert run.page == "hall" and "SceneEnterOutpost" not in run.completed, (run.page, run.completed)
+    count += 1
+    print("[PASS] 清除指挥中心红点在大厅无前哨角标或选项关闭时不进前哨基地，已有前哨/指挥中心页直接复用")
     return count
 
 
