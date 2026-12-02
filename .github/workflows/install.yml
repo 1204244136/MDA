@@ -39,6 +39,15 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+      - name: Check for a release tag on this commit
+        id: release_tag
+        if: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        run: |
+          release_tags=$(git tag --list 'v*' --points-at HEAD)
+          if [[ -n "$release_tags" ]]; then
+            echo "skip_desktop=true" >> "$GITHUB_OUTPUT"
+            echo "A release tag points to this commit. Skipping the duplicate desktop build."
+          fi
       - id: set_tag
         run: |
           # 检查标签格式
@@ -69,6 +78,7 @@ jobs:
           echo is_release=$is_release | tee -a $GITHUB_OUTPUT
           echo is_prerelease=$is_prerelease | tee -a $GITHUB_OUTPUT
       - id: maafw
+        if: ${{ steps.release_tag.outputs.skip_desktop != 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PINNED: ${{ env.MAAFW_VERSION }}
@@ -90,8 +100,10 @@ jobs:
       is_release: ${{ steps.set_tag.outputs.is_release }}
       is_prerelease: ${{ steps.set_tag.outputs.is_prerelease }}
       maafw_version: ${{ steps.maafw.outputs.version }}
+      skip_desktop: ${{ steps.release_tag.outputs.skip_desktop }}
 
   install:
+    if: ${{ needs.meta.outputs.skip_desktop != 'true' }}
     needs: meta
     runs-on: ${{ matrix.os == 'win' && 'windows-latest' || (matrix.os == 'macos' &&
       'macos-latest' || 'ubuntu-latest') }}
