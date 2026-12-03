@@ -79,6 +79,9 @@ jobs:
       - name: Test generated Traditional Chinese resources
         run: uv run --frozen --only-group install python -m unittest discover -s tools/verify -p 'test_generate_zh_tw.py'
 
+      - name: Test generated logo assets
+        run: uv run --frozen --only-group install python -m unittest discover -s tools/verify -p 'test_render_logo.py'
+
       - name: Validate JSON Schema
         run: |
           uv run --frozen --only-group schema python tools/validate_schema.py --resource-dirs assets/resource --exclude-dirs assets/resource/announcement --interface-files assets/interface.json --task-dirs assets/tasks

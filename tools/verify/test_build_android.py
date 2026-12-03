@@ -138,6 +138,12 @@ class AndroidAssetsTest(unittest.TestCase):
                 if case["name"] in {"CoinRushShowdown", "PersonaOnFrontline"}:
                     self.assertTrue(locale[case["description"][1:]])
 
+    def test_staged_assets_render_launcher_icon_png(self):
+        for staged in (self.assets, self.release_assets):
+            icon = staged / "locales/MDA-Tiny.png"
+            self.assertTrue(icon.is_file(), str(icon))
+            self.assertEqual(icon.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+
 
 if __name__ == "__main__":
     unittest.main()

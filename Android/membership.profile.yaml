@@ -31,4 +31,4 @@ display:
 app:
   id: mda.membershiptest
   label: MDA 会员联调版
-  icon: ../assets/locales/MDA-Tiny.png
+  icon: build/membership/assets/locales/MDA-Tiny.png

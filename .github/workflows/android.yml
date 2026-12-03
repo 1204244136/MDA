@@ -32,6 +32,10 @@ on:
         description: "MaaFramework release tag，留空用 Android/ci-versions.json"
         type: string
         default: ""
+      logo_theme:
+        description: "Logo 主题覆盖（auto 按规则表自动选择，default 为默认版，或填 schedule.json 中的主题名）"
+        type: string
+        default: "auto"
   workflow_call:
     inputs:
       assemble:
@@ -49,6 +53,9 @@ on:
         description: "MaaFramework release tag，与桌面包保持一致"
         type: string
         default: ""
+      logo_theme:
+        type: string
+        default: auto
     secrets:
       ANDROID_KEYSTORE_BASE64:
         required: true
@@ -285,6 +292,8 @@ jobs:
       - name: Build APK
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MDA_LOGO_THEME: ${{ inputs.logo_theme || 'auto' }}
+          MDA_LOGO_MODE: release
           MODE: ${{ needs.meta.outputs.mode }}
           VERSION: ${{ needs.meta.outputs.version }}
           VERSION_CODE: ${{ needs.meta.outputs.version_code }}

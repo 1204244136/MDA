@@ -1,0 +1,15 @@
+{
+    "timezone_offset_hours": 8,
+    "default_theme": "default",
+    "blackout": [
+        "12-13"
+    ],
+    "tier_priorities": {
+        "major_core": 50,
+        "medium_core": 40,
+        "major_extended": 30,
+        "minor_core": 20,
+        "other_extended": 10
+    },
+    "themes": []
+}

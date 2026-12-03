@@ -526,3 +526,7 @@ tests/maatools
 /docs/zh_cn/nikke/EquipmentReroll/value-evaluation-*.json
 /docs/zh_cn/nikke/EquipmentReroll/数值策略离线评估-*.md
 /docs/zh_cn/nikke/EquipmentReroll/数值策略扩展评估-*.md
+
+# 由 assets/logo.svg 在构建或本地初始化时生成的派生图标
+/assets/locales/MDA-Tiny.png
+/MDA.ico

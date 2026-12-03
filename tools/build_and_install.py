@@ -9,6 +9,11 @@ from pathlib import Path
 
 from cli_support import Console, init_localization
 
+if __package__:
+    from .render_logo import render_logo_png, resolve_env_mode, resolve_env_theme
+else:
+    from render_logo import render_logo_png, resolve_env_mode, resolve_env_theme
+
 PROJECT_BASE: Path = Path(__file__).parent.parent.resolve()
 
 LOCALS_DIR = Path(__file__).parent / "locals" / "build_and_install"
@@ -347,10 +352,10 @@ def main() -> None:
     # 2. 链接/复制 assets 目录内容
     print(Console.step(t("step_process_assets")))
     for item in assets_dir.iterdir():
-        # Skip MaaCommonAssets (submodule, not needed at runtime)
-        #   and runtime-only directories (cache, debug) — they are
-        #   regular dirs in install/ only.
-        if item.name in ("MaaCommonAssets", "cache", "debug"):
+        # Skip MaaCommonAssets (submodule, not needed at runtime),
+        #   logo.svg / logo-themes (source vector assets only), and runtime-only
+        #   directories (cache, debug) — they are regular dirs in install/ only.
+        if item.name in ("MaaCommonAssets", "cache", "debug", "logo.svg", "logo-themes"):
             continue
         dst = install_dir / item.name
         if item.is_dir():
@@ -359,6 +364,17 @@ def main() -> None:
         elif item.is_file():
             if link_or_copy_file(item, dst):
                 print(f"  {Console.ok('->')} {dst}")
+
+    try:
+        logo_out = render_logo_png(
+            install_dir / "locales" / "MDA-Tiny.png",
+            theme=resolve_env_theme(),
+            mode=resolve_env_mode("release"),
+        )
+        print(f"  {Console.ok('->')} {logo_out}")
+    except ImportError as exc:
+        print(f"  {Console.err(t('error'))} {exc}")
+        sys.exit(1)
 
     # 3. 构建 Go Agent
     print(Console.step(t("step_build_go")))

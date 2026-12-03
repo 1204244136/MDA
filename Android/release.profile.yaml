@@ -33,7 +33,7 @@ display:
 app:
   id: mda
   label: MDA
-  icon: ../assets/locales/MDA-Tiny.png
+  icon: build/membership/assets/locales/MDA-Tiny.png
 # 手机版复用桌面 RID MDA，Mirror酱按 os=android / arch=arm64 区分平台。
 update:
   mirrorchyanRid: MDA

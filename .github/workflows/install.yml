@@ -31,6 +31,11 @@ on:
       - "pyproject.toml"
       - "uv.lock"
   workflow_dispatch:
+    inputs:
+      logo_theme:
+        description: "Logo 主题覆盖（auto 按规则表自动选择，default 为默认版，或填 schedule.json 中的主题名）"
+        type: string
+        default: "auto"
 
 jobs:
   meta:
@@ -176,6 +181,9 @@ jobs:
           uv run --frozen --only-group install python tools/install.py --build-go-only ${{ needs.meta.outputs.tag }} ${{ matrix.os }} ${{ matrix.arch }}
 
       - name: Install
+        env:
+          MDA_LOGO_THEME: ${{ inputs.logo_theme || 'auto' }}
+          MDA_LOGO_MODE: release
         shell: bash
         run: |
           uv run --frozen --only-group install python tools/install.py ${{ needs.meta.outputs.tag }} ${{ matrix.os }} ${{ matrix.arch }}
@@ -211,12 +219,14 @@ jobs:
             echo "MXU directory not found, skipping MXU integration."
           fi
 
-      - name: Convert PNG to ICO
+      - name: Render SVG to ICO
         if: matrix.os == 'win' && matrix.arch == 'x86_64'
+        env:
+          MDA_LOGO_THEME: ${{ inputs.logo_theme || 'auto' }}
+          MDA_LOGO_MODE: release
         shell: bash
         run: |
-          choco install imagemagick -y
-          magick convert assets/logo.png -define icon:auto-resize=256,128,64,48,32,24,16 MDA.ico
+          uv run --frozen --only-group install python tools/render_logo.py --ico MDA.ico
           cp MDA.ico install/logo.ico
 
       - name: Modify MXU exe icon
@@ -288,6 +298,7 @@ jobs:
       ref: ${{ github.ref }}
       tag: ${{ needs.meta.outputs.tag }}
       maafw_version: ${{ needs.meta.outputs.maafw_version }}
+      logo_theme: ${{ inputs.logo_theme || 'auto' }}
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}

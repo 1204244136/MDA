@@ -19,8 +19,10 @@ from configure import configure_ocr_model
 
 if __package__:
     from .generate_zh_tw import generate_zh_tw
+    from .render_logo import render_logo_png, resolve_env_mode, resolve_env_theme
 else:
     from generate_zh_tw import generate_zh_tw
+    from render_logo import render_logo_png, resolve_env_mode, resolve_env_theme
 
 try:
     from cli_support import configure_utf8_stdio
@@ -93,6 +95,11 @@ def install_resource():
         working_dir / "assets" / "locales",
         install_path / "locales",
         dirs_exist_ok=True,
+    )
+    render_logo_png(
+        install_path / "locales" / "MDA-Tiny.png",
+        theme=resolve_env_theme(),
+        mode=resolve_env_mode("release"),
     )
     shutil.copy2(
         working_dir / "assets" / "interface.json",

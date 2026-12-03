@@ -22,6 +22,8 @@ install = [
     "json-with-comments",
     "jsonschema>=4.0",
     "opencc-py==1.4.2",
+    "pillow>=11.0",
+    "resvg-py==0.5.0",
 ]
 scripts = [
     { include-group = "schema" },

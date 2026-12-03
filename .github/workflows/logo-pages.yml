@@ -1,0 +1,112 @@
+name: logo-pages
+
+on:
+  schedule:
+    # 每天北京时间 (UTC+8) 00:05 检查并按节日规则表更新 GitHub Pages Logo
+    - cron: "5 16 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "assets/logo.svg"
+      - "assets/logo-themes/**"
+      - "tools/render_logo.py"
+      - ".github/workflows/logo-pages.yml"
+  workflow_dispatch:
+    inputs:
+      theme:
+        description: "手动指定主题（auto 按规则表自动选择，default 为默认版，或填 schedule.json 中的主题名）"
+        type: string
+        default: "auto"
+      force:
+        description: "即使与线上 sha256 一致也强制重新部署"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v9.0.0
+
+      - name: Render logo for today
+        shell: bash
+        env:
+          THEME_INPUT: ${{ inputs.theme || 'auto' }}
+        run: |
+          uv run --frozen --only-group install python tools/render_logo.py \
+            --theme "${THEME_INPUT}" \
+            --mode readme \
+            --svg-out _site/logo.svg \
+            --png _site/logo.png \
+            --theme-json _site/theme.json
+
+      - name: Check whether Pages content changed
+        id: check
+        shell: python
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          FORCE_DEPLOY: ${{ inputs.force || 'false' }}
+          PAGES_THEME_URL: "https://1204244136.github.io/MDA/theme.json"
+        run: |
+          import json
+          import os
+          import urllib.request
+          from pathlib import Path
+
+          local_meta = json.loads(Path("_site/theme.json").read_text(encoding="utf-8"))
+          deploy = True
+
+          if os.environ.get("EVENT_NAME") == "schedule" and os.environ.get("FORCE_DEPLOY") != "true":
+              try:
+                  with urllib.request.urlopen(os.environ["PAGES_THEME_URL"], timeout=10) as resp:
+                      remote_meta = json.loads(resp.read().decode("utf-8"))
+                  if remote_meta.get("sha256") == local_meta.get("sha256"):
+                      deploy = False
+                      print(f"Theme '{local_meta.get('theme')}' unchanged (sha256 match); skipping deploy.")
+                  else:
+                      print(
+                          f"Theme changed: {remote_meta.get('theme')} -> {local_meta.get('theme')}."
+                      )
+              except Exception as exc:
+                  print(f"Cannot fetch remote theme.json ({exc}); deploying fresh site.")
+          else:
+              print(f"Trigger '{os.environ.get('EVENT_NAME')}' / force={os.environ.get('FORCE_DEPLOY')}; deploying '{local_meta.get('theme')}'.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"deploy={'true' if deploy else 'false'}\n")
+
+      - name: Setup Pages
+        if: steps.check.outputs.deploy == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: steps.check.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.check.outputs.deploy == 'true'
+        uses: actions/deploy-pages@v4

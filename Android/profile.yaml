@@ -28,4 +28,4 @@ display:
 app:
   id: mda.test
   label: MDA 测试版
-  icon: ../assets/locales/MDA-Tiny.png
+  icon: build/assets/locales/MDA-Tiny.png

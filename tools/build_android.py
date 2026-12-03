@@ -12,8 +12,10 @@ from pathlib import Path
 
 if __package__:
     from .generate_zh_tw import generate_zh_tw
+    from .render_logo import render_logo_png, resolve_env_mode, resolve_env_theme
 else:
     from generate_zh_tw import generate_zh_tw
+    from render_logo import render_logo_png, resolve_env_mode, resolve_env_theme
 
 ROOT = Path(__file__).resolve().parent.parent
 ANDROID_VERSIONS = json.loads(
@@ -167,6 +169,11 @@ def prepare_assets(version: str, release: bool) -> Path:
     target.mkdir(parents=True)
     for directory in ("resource", "locales", "tasks"):
         shutil.copytree(source / directory, target / directory)
+    render_logo_png(
+        target / "locales" / "MDA-Tiny.png",
+        theme=resolve_env_theme(),
+        mode=resolve_env_mode("release"),
+    )
     if not (target / "resource/model/ocr/rec.onnx").is_file():
         raise RuntimeError("缺少 OCR 模型，请先运行 tools/configure.py")
     for name in ("README.md", "LICENSE"):

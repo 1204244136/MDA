@@ -31,4 +31,4 @@ display:
 app:
   id: mda.membershippr
   label: MDA PR 测试版
-  icon: ../assets/locales/MDA-Tiny.png
+  icon: build/membership/assets/locales/MDA-Tiny.png
