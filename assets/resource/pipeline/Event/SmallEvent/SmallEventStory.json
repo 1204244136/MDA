@@ -3,16 +3,27 @@
         "desc": "小活动剧情",
         "max_hit": 1,
         "recognition": {
-            "type": "OCR",
+            "type": "And",
             "param": {
-                "roi": [
-                    314,
-                    413,
-                    661,
-                    294
-                ],
-                "expected": [
-                    ".*加成.*"
+                "all_of": [
+                    "SmallEventClickStageEntry"
+                ]
+            }
+        },
+        "timeout": 60000,
+        "next": [
+            "[JumpBack]SmallEventClickStageEntry",
+            "SmallEventEventStagePageFlow"
+        ]
+    },
+    "SmallEventClickStageEntry": {
+        "desc": "剧情封面的关卡入口",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "SmallEventStoryBonusVisible",
+                    "SmallEventMainPageEntered"
                 ]
             }
         },
@@ -27,11 +38,23 @@
                 ] // 保留相对文字的固定上移并向中心收束点击区域
             }
         },
-        "post_wait_freezes": 500,
-        "timeout": 60000,
-        "next": [
-            "SmallEventEventStagePageFlow"
-        ]
+        "post_wait_freezes": 500
+    },
+    "SmallEventStoryBonusVisible": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    314,
+                    413,
+                    661,
+                    294
+                ],
+                "expected": [
+                    ".*加成.*" // 用加成说明定位上方的 ENTER
+                ]
+            }
+        }
     },
     "SmallEventEventStagePageEntered": {
         "desc": "已进入小活动活动关卡页面",
@@ -123,6 +146,7 @@
         "next": [
             "SmallEventBattleBlocked",
             "[JumpBack]BattleEntryFlow",
+            "[JumpBack]SmallEventClickStageEntry",
             "SmallEventEventStageAfterBattleFlow",
             "[JumpBack]DialoguesSkipStory"
         ]
