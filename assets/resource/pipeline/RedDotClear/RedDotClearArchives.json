@@ -209,13 +209,38 @@
         "timeout": 30000,
         "next": [
             "[JumpBack]CommonConfirmReward",
-            "[JumpBack]CommonConfirmAction",
+            "[JumpBack]RedDotClearArchivesConfirmAction",
             "[JumpBack]DialoguesSkipStory",
             "CommonClosePage",
             "[JumpBack]CommonGoBack",
             "[JumpBack]CommonTouchToContinue",
             "[JumpBack]RedDotClearArchivesDismissIntro"
         ]
+    },
+    "RedDotClearArchivesConfirmAction": {
+        "max_hit": 20,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CommonConfirmAction"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 1800, // 跨过详情短暂停留，避免把转场残留的叉当作可关闭页面
+            "rate_limit": 200,
+            "timeout": 6000,
+            "target": [
+                459,
+                125,
+                361,
+                435
+            ]
+        }
     },
     "RedDotClearArchivesDismissIntro": {
         "desc": "跳过首次活动封面", // 左上角活动地区哨兵没出现，说明还停在首次活动封面，此时才点空白跳过；固定点画面下沿空白，跳过封面不依赖识别
