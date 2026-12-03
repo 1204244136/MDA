@@ -1,0 +1,192 @@
+{
+    "LargeEventMechaPatrolDriftMiniGame": {
+        "desc": "机甲巡逻漂移入口",
+        "max_hit": 1,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    732,
+                    537,
+                    48,
+                    25
+                ], // 使用底部菜单入口，避开地图上的同名标签
+                "expected": ["小游戏"]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "timeout": 60000,
+        "next": ["MechaPatrolDriftClickStart"]
+    },
+    "MechaPatrolDriftClickStart": {
+        "desc": "打开雪橇选择",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    544,
+                    492,
+                    195,
+                    59
+                ],
+                "expected": ["(?i)^START$"]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    30,
+                    15,
+                    -60,
+                    -30
+                ] // 收到按钮内部，避开左上角说明按钮
+            }
+        },
+        "next": ["MechaPatrolDriftStartGame"]
+    },
+    "MechaPatrolDriftStartGame": {
+        "desc": "使用当前雪橇开始游戏",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    595,
+                    580,
+                    90,
+                    32
+                ],
+                "expected": ["开始游戏"]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "next": ["MechaPatrolDriftPlaying"]
+    },
+    "MechaPatrolDriftPlaying": {
+        "desc": "等待本轮自然结算",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    610,
+                    62,
+                    61,
+                    25
+                ],
+                "expected": ["(?i)^FEVER$"]
+            }
+        },
+        "timeout": 60000,
+        "next": ["MechaPatrolDriftResult"]
+    },
+    "MechaPatrolDriftResult": {
+        "desc": "本轮奖励结算",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    588,
+                    499,
+                    105,
+                    30
+                ],
+                "expected": ["(?i)^REWARD$"]
+            }
+        },
+        "post_wait_freezes": {
+            "time": 1000,
+            "rate_limit": 200,
+            "target": [
+                479,
+                526,
+                322,
+                63
+            ] // 等累计奖励和完成标记显示稳定
+        },
+        "next": [
+            "MechaPatrolDriftRewardCleared",
+            "MechaPatrolDriftRetry"
+        ]
+    },
+    "MechaPatrolDriftRewardCleared": {
+        "desc": "每日奖励已达成",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    617,
+                    542,
+                    89,
+                    27
+                ],
+                "expected": ["(?i)^CLEAR$"]
+            }
+        },
+        "next": ["MechaPatrolDriftReturnFromResult"]
+    },
+    "MechaPatrolDriftRetry": {
+        "desc": "重试并继续累计每日奖励",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    688,
+                    620,
+                    56,
+                    33
+                ],
+                "expected": ["重试"]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "next": ["MechaPatrolDriftPlaying"]
+    },
+    "MechaPatrolDriftReturnFromResult": {
+        "desc": "从结算返回小游戏首页",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    539,
+                    620,
+                    56,
+                    33
+                ],
+                "expected": ["返回"]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "next": ["MechaPatrolDriftExitHome"]
+    },
+    "MechaPatrolDriftExitHome": {
+        "desc": "从小游戏首页返回活动地区",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    37,
+                    664,
+                    43,
+                    31
+                ],
+                "expected": ["返回"]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "timeout": 60000,
+        "next": [
+            "LargeEventMainPageEntered",
+            "[JumpBack]CommonConfirmAction"
+        ]
+    }
+}

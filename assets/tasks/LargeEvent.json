@@ -312,6 +312,45 @@
                     }
                 },
                 {
+                    "name": "ACPUHoHoHoldIt",
+                    "label": "$option.LargeEventTheme.ACPUHoHoHoldIt",
+                    "pipeline_override": {
+                        "LargeEventEnterMainPage": {
+                            "recognition": {
+                                "param": {
+                                    "template": [
+                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItLogo.png"
+                                    ]
+                                }
+                            }
+                        },
+                        "LargeEventClickStoryStage": {
+                            "recognition": {
+                                "param": {
+                                    "template": [
+                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory1Stage.png"
+                                    ]
+                                }
+                            }
+                        },
+                        "LargeEventClickStoryStageRepeatable": {
+                            "recognition": {
+                                "param": {
+                                    "template": [
+                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory1StageRepeatable.png"
+                                    ]
+                                }
+                            }
+                        },
+                        "LargeEventMiniGame": {
+                            "next": [
+                                "LargeEventMechaPatrolDriftMiniGame",
+                                "CommonEndTask"
+                            ]
+                        }
+                    }
+                },
+                {
                     "name": "Other",
                     "label": "$option.LargeEventTheme.Other",
                     "pipeline_override": {

@@ -40,7 +40,7 @@
                     49
                 ], // 避开横幅左上角倒计时角标区域，位置偏高的模板直接失配退出以提早暴露问题
                 "template": [
-                    "LargeEvent/MARIAn/MARIAnLogo.png" //当前活动，随最新主题更新
+                    "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItLogo.png" //当前活动，随最新主题更新
                 ]
             }
         },
@@ -217,7 +217,8 @@
         "desc": "大活动小游戏",
         "max_hit": 1,
         "next": [
-            "CommonEndTask" //当前活动暂未适配小游戏，随最新主题更新
+            "LargeEventMechaPatrolDriftMiniGame", // 当前活动，随最新主题更新
+            "CommonEndTask"
         ]
     },
     "LargeEventGoBack": {
