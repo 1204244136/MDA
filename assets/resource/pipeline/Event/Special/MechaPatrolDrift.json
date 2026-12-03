@@ -11,14 +11,18 @@
                     48,
                     25
                 ], // 使用底部菜单入口，避开地图上的同名标签
-                "expected": ["小游戏"]
+                "expected": [
+                    "小游戏"
+                ]
             }
         },
         "action": {
             "type": "Click"
         },
         "timeout": 60000,
-        "next": ["MechaPatrolDriftClickStart"]
+        "next": [
+            "MechaPatrolDriftClickStart"
+        ]
     },
     "MechaPatrolDriftClickStart": {
         "desc": "打开雪橇选择",
@@ -31,7 +35,9 @@
                     195,
                     59
                 ],
-                "expected": ["(?i)^START$"]
+                "expected": [
+                    "(?i)^START$"
+                ]
             }
         },
         "action": {
@@ -45,7 +51,9 @@
                 ] // 收到按钮内部，避开左上角说明按钮
             }
         },
-        "next": ["MechaPatrolDriftStartGame"]
+        "next": [
+            "MechaPatrolDriftStartGame"
+        ]
     },
     "MechaPatrolDriftStartGame": {
         "desc": "使用当前雪橇开始游戏",
@@ -58,13 +66,17 @@
                     90,
                     32
                 ],
-                "expected": ["开始游戏"]
+                "expected": [
+                    "开始游戏"
+                ]
             }
         },
         "action": {
             "type": "Click"
         },
-        "next": ["MechaPatrolDriftPlaying"]
+        "next": [
+            "MechaPatrolDriftPlaying"
+        ]
     },
     "MechaPatrolDriftPlaying": {
         "desc": "等待本轮自然结算",
@@ -77,11 +89,15 @@
                     61,
                     25
                 ],
-                "expected": ["(?i)^FEVER$"]
+                "expected": [
+                    "(?i)^FEVER$"
+                ]
             }
         },
         "timeout": 60000,
-        "next": ["MechaPatrolDriftResult"]
+        "next": [
+            "MechaPatrolDriftResult"
+        ]
     },
     "MechaPatrolDriftResult": {
         "desc": "本轮奖励结算",
@@ -94,18 +110,20 @@
                     105,
                     30
                 ],
-                "expected": ["(?i)^REWARD$"]
+                "expected": [
+                    "(?i)^REWARD$"
+                ]
             }
         },
         "post_wait_freezes": {
             "time": 1000,
-            "rate_limit": 200,
             "target": [
                 479,
                 526,
                 322,
                 63
-            ] // 等累计奖励和完成标记显示稳定
+            ], // 等累计奖励和完成标记显示稳定
+            "rate_limit": 200
         },
         "next": [
             "MechaPatrolDriftRewardCleared",
@@ -123,10 +141,14 @@
                     89,
                     27
                 ],
-                "expected": ["(?i)^CLEAR$"]
+                "expected": [
+                    "(?i)^CLEAR$"
+                ]
             }
         },
-        "next": ["MechaPatrolDriftReturnFromResult"]
+        "next": [
+            "MechaPatrolDriftReturnFromResult"
+        ]
     },
     "MechaPatrolDriftRetry": {
         "desc": "重试并继续累计每日奖励",
@@ -139,13 +161,17 @@
                     56,
                     33
                 ],
-                "expected": ["重试"]
+                "expected": [
+                    "重试"
+                ]
             }
         },
         "action": {
             "type": "Click"
         },
-        "next": ["MechaPatrolDriftPlaying"]
+        "next": [
+            "MechaPatrolDriftPlaying"
+        ]
     },
     "MechaPatrolDriftReturnFromResult": {
         "desc": "从结算返回小游戏首页",
@@ -158,13 +184,17 @@
                     56,
                     33
                 ],
-                "expected": ["返回"]
+                "expected": [
+                    "返回"
+                ]
             }
         },
         "action": {
             "type": "Click"
         },
-        "next": ["MechaPatrolDriftExitHome"]
+        "next": [
+            "MechaPatrolDriftExitHome"
+        ]
     },
     "MechaPatrolDriftExitHome": {
         "desc": "从小游戏首页返回活动地区",
@@ -177,7 +207,9 @@
                     43,
                     31
                 ],
-                "expected": ["返回"]
+                "expected": [
+                    "返回"
+                ]
             }
         },
         "action": {

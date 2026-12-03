@@ -232,14 +232,14 @@
         },
         "post_wait_freezes": {
             "time": 1800, // 跨过详情短暂停留，避免把转场残留的叉当作可关闭页面
-            "rate_limit": 200,
-            "timeout": 6000,
             "target": [
                 459,
                 125,
                 361,
                 435
-            ]
+            ],
+            "rate_limit": 200,
+            "timeout": 6000
         }
     },
     "RedDotClearArchivesDismissIntro": {
