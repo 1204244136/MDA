@@ -5,3 +5,7 @@
 # Isolate binary files in case the auto-detection algorithm fails and
 # marks them as text files (which could brick them).
 *.{png,jpg,jpeg,gif,webp,woff,woff2} binary
+
+# Collapse lockfiles by default on GitHub diffs and exclude from language stats.
+uv.lock linguist-generated=true
+package-lock.json linguist-generated=true
