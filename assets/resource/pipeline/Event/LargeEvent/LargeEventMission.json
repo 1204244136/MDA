@@ -1,7 +1,7 @@
 {
     "LargeEventEnterMission": {
         "desc": "大活动任务",
-        "max_hit": 1,
+        "max_hit": 2, // 关掉面板后复查一次红点，游戏会打开还有奖励的页签
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -49,7 +49,7 @@
             "[JumpBack]CommonConfirmReward",
             "[JumpBack]CommonConfirmAction",
             "[JumpBack]CommonClosePage",
-            "CommonEndTask"
+            "LargeEventMainPageEntered"
         ]
     },
     "LargeEventMissionClaimAllButtonVisible": {
@@ -72,6 +72,17 @@
     "LargeEventMissionAvailable": {
         "desc": "全部领取按钮可用",
         "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "LargeEventMissionClaimAllWhiteText",
+                    "LargeEventMissionClaimAllGoldBackground"
+                ]
+            }
+        }
+    },
+    "LargeEventMissionClaimAllWhiteText": {
+        "recognition": {
             "type": "ColorMatch",
             "param": {
                 "roi": "LargeEventMissionClaimAllButtonVisible",
@@ -86,6 +97,26 @@
                     255
                 ],
                 "count": 100
+            }
+        }
+    },
+    "LargeEventMissionClaimAllGoldBackground": {
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": "LargeEventMissionClaimAllButtonVisible", // 黑字主题用按钮的金色底区分可领取状态
+                "method": 40,
+                "lower": [
+                    16,
+                    145,
+                    190
+                ],
+                "upper": [
+                    28,
+                    255,
+                    255
+                ],
+                "count": 150
             }
         }
     },
@@ -137,60 +168,8 @@
             }
         },
         "next": [
-            "[JumpBack]LargeEventMissionEnterDaily",
-            "[JumpBack]LargeEventMissionEnterAchievement",
             "[JumpBack]CommonClosePage",
-            "CommonEndTask"
-        ]
-    },
-    "LargeEventMissionEnterDaily": {
-        "desc": "切到每日任务页签",
-        "max_hit": 1, //只切一次，避免在两个页签之间来回跳
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    455,
-                    112,
-                    200,
-                    50
-                ],
-                "expected": [
-                    "每日任务"
-                ]
-            }
-        },
-        "action": {
-            "type": "Click"
-        },
-        "post_wait_freezes": 800,
-        "next": [
-            "LargeEventMissionFlow"
-        ]
-    },
-    "LargeEventMissionEnterAchievement": {
-        "desc": "切到成就页签",
-        "max_hit": 1, //只切一次，避免在两个页签之间来回跳
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    655,
-                    112,
-                    175,
-                    52
-                ],
-                "expected": [
-                    "成就"
-                ]
-            }
-        },
-        "action": {
-            "type": "Click"
-        },
-        "post_wait_freezes": 800,
-        "next": [
-            "LargeEventMissionFlow"
+            "LargeEventMainPageEntered"
         ]
     }
 }
