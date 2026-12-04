@@ -198,27 +198,11 @@
     },
     "MechaPatrolDriftExitHome": {
         "desc": "从小游戏首页返回活动地区",
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    37,
-                    664,
-                    43,
-                    31
-                ],
-                "expected": [
-                    "返回"
-                ]
-            }
-        },
-        "action": {
-            "type": "Click"
-        },
         "timeout": 60000,
         "next": [
             "LargeEventMainPageEntered",
-            "[JumpBack]CommonConfirmAction"
+            "[JumpBack]CommonConfirmAction",
+            "[JumpBack]CommonGoBack"
         ]
     }
 }
