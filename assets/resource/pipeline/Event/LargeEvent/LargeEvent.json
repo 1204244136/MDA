@@ -58,8 +58,24 @@
         "post_delay": 1500, //点完固定等 1.5 秒再重判：游戏要 1 秒左右才切到加载页，否则会对着同一个入口连点两次
         "next": [
             "LargeEventMainPageFlow",
-            "LargeEventEnterMainPage"
+            "LargeEventEnterMainPage",
+            "[JumpBack]DialoguesSkipStory",
+            "[JumpBack]LargeEventDismissIntro"
         ]
+    },
+    "LargeEventDismissIntro": {
+        "desc": "跳过大活动入场封面", // 进入活动后若停在点击继续封面页，点左下安全空白推进而不依赖易失配的封面字样识别
+        "max_hit": 10, // 限制过渡期点击次数，避免未知异常页面无限空点
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    150,
+                    650
+                ]
+            }
+        },
+        "post_delay": 1500 // 留出封面淡出与地图加载时间，避免加载页高频连点
     },
     "LargeEventMainPageEntered": {
         "desc": "已进入活动地区",
@@ -151,7 +167,7 @@
         ]
     },
     "LargeEventPassFlow": {
-        "desc": "活动PASS领取流程",
+        "desc": "活动PASS领取流程", // 复用按红点切页签领取循环，避免升级遮罩吞掉单次切页导致漏领并确认退回活动地区
         "recognition": {
             "type": "And",
             "param": {
@@ -161,57 +177,11 @@
             }
         },
         "next": [
-            "[JumpBack]LargeEventPassEnterTask",
-            "[JumpBack]DailyRewardsPassClaimAll",
-            "CommonConfirmReward",
-            "[JumpBack]LargeEventPassEnterReward",
+            "[JumpBack]DailyRewardsClickPassRewardRedDot",
+            "[JumpBack]CommonConfirmReward",
             "[JumpBack]CommonClosePage",
-            "CommonEndTask"
+            "LargeEventMainPageEntered"
         ]
-    },
-    "LargeEventPassEnterTask": {
-        "desc": "切到PASS任务页签",
-        "max_hit": 1,
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    695,
-                    210,
-                    80,
-                    45
-                ],
-                "expected": [
-                    "任务"
-                ]
-            }
-        },
-        "action": {
-            "type": "Click"
-        },
-        "post_wait_freezes": 500
-    },
-    "LargeEventPassEnterReward": {
-        "desc": "切到PASS奖励页签",
-        "max_hit": 1,
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    510,
-                    210,
-                    80,
-                    45
-                ],
-                "expected": [
-                    "奖励"
-                ]
-            }
-        },
-        "action": {
-            "type": "Click"
-        },
-        "post_wait_freezes": 500
     },
     "LargeEventMiniGame": {
         "desc": "大活动小游戏",

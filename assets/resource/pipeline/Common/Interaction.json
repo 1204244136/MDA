@@ -388,11 +388,11 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    1174,
-                    8,
-                    37,
-                    35
-                ],
+                    1178,
+                    19,
+                    30,
+                    20
+                ], // 紧贴右上角铃铛槽位，避开顶部边缘减少非大厅过渡背景误命中
                 "template": [
                     "Common/Bell.png"
                 ]
@@ -585,7 +585,8 @@
             "CommonFreeStateFlow",
             "CommonClickFreeState", //兜底
             "[JumpBack]CommonCloseSale",
-            "[JumpBack]CommonConfirmReward" //每日探索奖励等结算弹窗可能晚于铃铛出现，先领取再让后续流程清理底层窗口
+            "[JumpBack]CommonConfirmReward", //每日探索奖励等结算弹窗可能晚于铃铛出现，先领取再让后续流程清理底层窗口
+            "[JumpBack]CommonClickHomeButton" //非大厅过渡帧误入自由状态时，借左下角主页按钮退回大厅
         ]
     },
     "CommonClickHall": {

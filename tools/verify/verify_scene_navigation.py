@@ -669,6 +669,12 @@ def check_behaviors(run):
     count += 1
     print("[PASS] 进入大厅点击自由状态后遇到迟到的每日探索奖励弹窗可先领奖再关闭底层窗口")
 
+    assert run.run("CommonReturnHall", "hall", free_state_intercept="unknown") == SUCCEEDED, run.completed
+    assert run.page == "hall"
+    assert run.actions == ["CommonClickFreeState", "CommonClickHomeButton", "CommonClickFreeState", "CommonClosePage"], run.actions
+    count += 1
+    print("[PASS] 非大厅过渡帧误入自由状态后可通过主页按钮退回大厅并完成收敛")
+
     outpost_disabled = option_overrides("Outpost.json", DefenseRewards="No", BulletinBoard="No", BriefEncounter="No")
     # These leaf probes would match if the declared options did not disable the
     # corresponding task entries; callback failure would expose a leaked action.
