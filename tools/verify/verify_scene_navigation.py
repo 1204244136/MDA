@@ -701,35 +701,45 @@ def check_behaviors(run):
         count += 1
     print("[PASS] 同步器与循环室养成从前哨基地/目标子页直接复用，不绕大厅")
 
-    for entry in ("AccountNurturingSynchroDeviceEnhance", "AccountNurturingRecycleRoomUpgrade"):
-        assert run.run(entry, "hall") == SUCCEEDED, (entry, run.completed)
-        assert run.page == "hall" and not run.actions, (entry, run.actions)
-        assert "SceneEnterOutpost" not in run.completed, (entry, run.completed)
-        count += 1
+    assert run.run("AccountNurturingSynchroDeviceEnhance", "hall") == SUCCEEDED, run.completed
+    assert run.page == "hall" and not run.actions, run.actions
+    assert "SceneEnterOutpost" not in run.completed, run.completed
+    count += 1
 
-        assert run.run(entry, "hall", visible={"CommonOutpostRedDotVisible"}) == SUCCEEDED, (entry, run.completed)
-        assert run.page == "outpost" and run.actions == ["__ScenePrivateClickOutpost"], (entry, run.actions)
-        assert "SceneEnterOutpost" in run.completed, (entry, run.completed)
-        count += 1
+    assert run.run("AccountNurturingSynchroDeviceEnhance", "hall",
+                   visible={"CommonOutpostRedDotVisible"}) == SUCCEEDED, run.completed
+    assert run.page == "outpost" and run.actions == ["__ScenePrivateClickOutpost"], run.actions
+    assert "SceneEnterOutpost" in run.completed, run.completed
+    count += 1
 
-        assert run.run(entry, "unknown") == SUCCEEDED, (entry, run.completed)
-        assert run.page == "hall" and "SceneEnterOutpost" not in run.completed, (entry, run.page, run.completed)
-        count += 1
+    assert run.run("AccountNurturingSynchroDeviceEnhance", "unknown") == SUCCEEDED, run.completed
+    assert run.page == "hall" and "SceneEnterOutpost" not in run.completed, (run.page, run.completed)
+    count += 1
 
-        assert run.run(entry, "unknown", visible={"CommonOutpostRedDotVisible"}) == SUCCEEDED, (entry, run.completed)
-        assert run.page == "outpost" and "SceneEnterOutpost" in run.completed, (entry, run.page, run.completed)
-        count += 1
+    assert run.run("AccountNurturingSynchroDeviceEnhance", "unknown",
+                   visible={"CommonOutpostRedDotVisible"}) == SUCCEEDED, run.completed
+    assert run.page == "outpost" and "SceneEnterOutpost" in run.completed, (run.page, run.completed)
+    count += 1
+
+    assert run.run("AccountNurturingRecycleRoomUpgrade", "hall") == SUCCEEDED, run.completed
+    assert run.page == "outpost" and run.actions == ["__ScenePrivateClickOutpost"], run.actions
+    assert "SceneEnterOutpost" in run.completed, run.completed
+    count += 1
+
+    assert run.run("AccountNurturingRecycleRoomUpgrade", "unknown") == SUCCEEDED, run.completed
+    assert run.page == "outpost" and "SceneEnterOutpost" in run.completed, (run.page, run.completed)
+    count += 1
 
     assert run.run("AccountNurturingMain", "hall") == SUCCEEDED, run.completed
-    assert run.page == "hall" and run.actions == ["AccountNurturingMain"], run.actions
-    assert "SceneEnterOutpost" not in run.completed, run.completed
+    assert run.page == "outpost" and run.actions == ["AccountNurturingMain", "__ScenePrivateClickOutpost"], run.actions
+    assert "SceneEnterOutpost" in run.completed and "SceneEnterOutpostOnRedDot" not in run.completed, run.completed
     count += 1
 
     assert run.run("AccountNurturingMain", "hall", visible={"CommonOutpostRedDotVisible"}) == SUCCEEDED, run.completed
     assert run.actions.count("__ScenePrivateClickOutpost") == 2, run.actions
     assert "SceneEnterOutpostOnRedDot" in run.completed, run.completed
     count += 1
-    print("[PASS] 同步器与循环室养成在大厅无前哨角标时不进前哨基地，有角标时才进入")
+    print("[PASS] 同步器在大厅无前哨角标时不进前哨基地，循环室无角标时仍直接进入前哨检查")
 
     # 清除指挥中心红点：大厅前哨基地无红点/New 时直接跳过，不进入前哨基地；有角标时才进场。
     assert run.run("RedDotClearCommandCenter", "hall") == SUCCEEDED, run.completed
