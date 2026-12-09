@@ -58,13 +58,14 @@
             }
         },
         "next": [
+            "DailyLoginReturnHall", // 优先判灰态，避免浅灰白底禁用按钮被白字区间误命中而死循环
             "[JumpBack]DailyLoginClaimRewards",
-            "DailyLoginReturnHall",
             "[JumpBack]CommonConfirmReward"
         ]
     },
     "DailyLoginClaimRewards": {
         "desc": "领取每日登录奖励",
+        "max_hit": 5, // 限制同任务内重试上限，防止主题配色变化误判时无限空点
         "recognition": {
             "type": "And",
             "param": {
@@ -97,7 +98,7 @@
         }
     },
     "DailyLoginReturnHall": {
-        "desc": "全部领取变灰后点击空白返回大厅", // 签到页不展示底部主页按钮，直接点空白关闭弹窗
+        "desc": "全部领取变灰后关闭签到弹窗", // 优先点右上角关闭按钮，无关闭按钮的版式退回点击空白关闭
         "recognition": {
             "type": "And",
             "param": {
@@ -108,6 +109,7 @@
             }
         },
         "next": [
+            "CommonClosePage",
             "CommonClickBlank"
         ]
     },
