@@ -51,12 +51,23 @@
                 ] // 收到按钮内部，避开左上角说明按钮
             }
         },
+        "post_wait_freezes": {
+            "time": 500,
+            "target": [
+                595,
+                580,
+                90,
+                32
+            ], // 等雪橇选择弹窗入场动画稳定，避开中间持续旋转的展示台
+            "rate_limit": 200
+        },
         "next": [
             "MechaPatrolDriftStartGame"
         ]
     },
     "MechaPatrolDriftStartGame": {
         "desc": "使用当前雪橇开始游戏",
+        "max_hit": 3, // 弹窗过渡期点击失效时允许重试，同时限制异常死循环
         "recognition": {
             "type": "OCR",
             "param": {
@@ -74,8 +85,10 @@
         "action": {
             "type": "Click"
         },
+        "post_delay": 1000, // 留出弹窗关闭退场时间，避免自环在切场瞬间重复点击
         "next": [
-            "MechaPatrolDriftPlaying"
+            "MechaPatrolDriftPlaying",
+            "MechaPatrolDriftStartGame"
         ]
     },
     "MechaPatrolDriftPlaying": {
