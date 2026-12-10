@@ -85,13 +85,117 @@ class RenderLogoTest(unittest.TestCase):
                 actual_sizes.add((256 if w == 0 else w, 256 if h == 0 else h))
             self.assertEqual(actual_sizes, {(s, s) for s in ICO_SIZES})
 
-    def test_repo_schedule_defaults_to_default_when_themes_empty(self) -> None:
+    def test_repo_schedule_activates_christmas_and_respects_blackout(self) -> None:
         schedule = json.loads(DEFAULT_SCHEDULE.read_text(encoding="utf-8"))
-        self.assertEqual(schedule.get("themes"), [])
+        themes = {entry["name"]: entry for entry in schedule.get("themes", [])}
+        self.assertIn("christmas", themes)
+        self.assertEqual(themes["christmas"]["tier"], "minor")
+
+        expected_cases = [
+            (date(2026, 12, 2), "default"),
+            (date(2026, 12, 3), "christmas"),
+            (date(2026, 12, 10), "christmas"),
+            (date(2026, 12, 13), "default"),
+            (date(2026, 12, 24), "christmas"),
+            (date(2026, 12, 25), "christmas"),
+            (date(2026, 12, 30), "christmas"),
+            (date(2026, 12, 31), "default"),
+            (date(2027, 1, 1), "default"),
+        ]
         for mode in ("readme", "release"):
-            for d in (date(2026, 12, 3), date(2026, 12, 13), date(2026, 12, 25), date(2027, 1, 1)):
+            for d, expected in expected_cases:
                 with self.subTest(mode=mode, date=d.isoformat()):
-                    self.assertEqual(resolve_logo_theme("auto", mode=mode, on_date=d), "default")
+                    self.assertEqual(
+                        resolve_logo_theme("auto", mode=mode, on_date=d),
+                        expected,
+                    )
+
+        resolved, svg_text = compose_logo_svg(theme="christmas")
+        self.assertEqual(resolved, "christmas")
+        root = ET.fromstring(svg_text)
+        tags = {
+            el.tag.split("}", 1)[1] if "}" in el.tag else el.tag
+            for el in root.iter()
+        }
+        self.assertTrue(tags.isdisjoint(DISALLOWED_SVG_TAGS), tags)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            default_png = tmp_dir / "default.png"
+            xmas_png = tmp_dir / "christmas.png"
+            xmas_ico = tmp_dir / "christmas.ico"
+            render_logo_png(default_png, theme="default")
+            render_logo_png(xmas_png, theme="christmas")
+            render_logo_ico(xmas_ico, theme="christmas")
+
+            with Image.open(default_png) as im_def, Image.open(xmas_png) as im_xmas:
+                rgba = im_xmas.convert("RGBA")
+                self.assertEqual(rgba.size, (DEFAULT_PNG_SIZE, DEFAULT_PNG_SIZE))
+                for corner in (
+                    (0, 0),
+                    (DEFAULT_PNG_SIZE - 1, 0),
+                    (0, DEFAULT_PNG_SIZE - 1),
+                    (DEFAULT_PNG_SIZE - 1, DEFAULT_PNG_SIZE - 1),
+                ):
+                    self.assertEqual(rgba.getpixel(corner)[3], 0)
+                diff = ImageChops.difference(im_def.convert("RGBA"), rgba)
+                self.assertIsNotNone(diff.getbbox())
+
+            data = xmas_ico.read_bytes()
+            reserved, ico_type, count = struct.unpack("<HHH", data[:6])
+            self.assertEqual((reserved, ico_type, count), (0, 1, len(ICO_SIZES)))
+            actual_sizes = set()
+            for idx in range(count):
+                off = 6 + idx * 16
+                w, h, *_ = struct.unpack("<BBBBHHII", data[off : off + 16])
+                actual_sizes.add((256 if w == 0 else w, 256 if h == 0 else h))
+            self.assertEqual(actual_sizes, {(s, s) for s in ICO_SIZES})
+
+    def test_standalone_svg_theme_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            (tmp_dir / "overlay.svg").write_text(TEST_OVERLAY_SVG, encoding="utf-8")
+            (tmp_dir / "standalone.svg").write_text(
+                DEFAULT_SVG.read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            sched_path = tmp_dir / "schedule.json"
+            sched_path.write_text(
+                json.dumps(
+                    {
+                        "timezone_offset_hours": 8,
+                        "default_theme": "default",
+                        "blackout": [],
+                        "themes": [
+                            {
+                                "name": "both-fields",
+                                "tier": "minor",
+                                "svg": "standalone.svg",
+                                "overlay": "overlay.svg",
+                                "readme": [{"start": "01-01", "end": "12-31"}],
+                            },
+                            {
+                                "name": "missing-fields",
+                                "tier": "minor",
+                                "readme": [{"start": "01-01", "end": "12-31"}],
+                            },
+                            {
+                                "name": "missing-file",
+                                "tier": "minor",
+                                "svg": "not-exists.svg",
+                                "readme": [{"start": "01-01", "end": "12-31"}],
+                            },
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                compose_logo_svg(theme="both-fields", schedule_path=sched_path)
+            with self.assertRaises(ValueError):
+                compose_logo_svg(theme="missing-fields", schedule_path=sched_path)
+            with self.assertRaises(FileNotFoundError):
+                compose_logo_svg(theme="missing-file", schedule_path=sched_path)
 
     def test_synthetic_overlay_composition_supports_hide_clip_fill_and_transform(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -283,15 +387,34 @@ class RenderLogoTest(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
-            self.assertEqual(proc.stdout.splitlines()[0].strip(), "default")
+            self.assertEqual(proc.stdout.splitlines()[0].strip(), "christmas")
             self.assertTrue(out_svg.is_file())
             self.assertTrue(out_png.is_file())
             self.assertTrue(out_ico.is_file())
             meta = json.loads(out_meta.read_text(encoding="utf-8"))
-            self.assertEqual(meta["theme"], "default")
+            self.assertEqual(meta["theme"], "christmas")
             self.assertEqual(meta["mode"], "readme")
             self.assertEqual(meta["date"], "2026-12-25")
             self.assertEqual(len(meta["sha256"]), 64)
+
+            proc_blackout = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "tools" / "render_logo.py"),
+                    "--theme",
+                    "auto",
+                    "--mode",
+                    "readme",
+                    "--date",
+                    "2026-12-13",
+                    "--print-theme",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_blackout.returncode, 0, proc_blackout.stderr)
+            self.assertEqual(proc_blackout.stdout.splitlines()[0].strip(), "default")
 
     def test_android_profiles_point_icon_into_staged_assets(self) -> None:
         profiles = sorted((ROOT / "Android").glob("*profile.yaml"))

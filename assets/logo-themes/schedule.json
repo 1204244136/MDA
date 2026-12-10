@@ -11,5 +11,27 @@
         "minor_core": 20,
         "other_extended": 10
     },
-    "themes": []
+    "themes": [
+        {
+            "name": "christmas",
+            "tier": "minor",
+            "svg": "christmas.svg",
+            "core": [
+                "12-24",
+                "12-25"
+            ],
+            "readme": [
+                {
+                    "start": "12-03",
+                    "end": "12-30"
+                }
+            ],
+            "release": [
+                {
+                    "start": "12-03",
+                    "end": "12-30"
+                }
+            ]
+        }
+    ]
 }

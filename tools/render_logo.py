@@ -197,7 +197,7 @@ def compose_logo_svg(
     mode: str = "readme",
     on_date: date | None = None,
 ) -> tuple[str, str]:
-    """根据主题合成最终纯矢量 SVG，返回 (resolved_theme, svg_text)。"""
+    """根据主题合成最终纯矢量 SVG（支持独立 svg 与叠加层 overlay），返回 (resolved_theme, svg_text)。"""
     if not svg_path.is_file():
         raise FileNotFoundError(f"找不到 SVG 源文件：{svg_path}")
 
@@ -212,9 +212,17 @@ def compose_logo_svg(
         return resolved, base_text
 
     entry = _find_theme_entry(resolved, schedule_path)
+    svg_rel = entry.get("svg")
     overlay_rel = entry.get("overlay")
+    if svg_rel and overlay_rel:
+        raise ValueError(f"主题 {resolved!r} 不能同时指定 svg 与 overlay")
+    if svg_rel:
+        theme_svg_path = schedule_path.parent / str(svg_rel)
+        if not theme_svg_path.is_file():
+            raise FileNotFoundError(f"找不到主题独立 SVG 文件：{theme_svg_path}")
+        return resolved, theme_svg_path.read_text(encoding="utf-8")
     if not overlay_rel:
-        raise ValueError(f"主题 {resolved!r} 缺少 overlay 字段")
+        raise ValueError(f"主题 {resolved!r} 缺少 svg 或 overlay 字段")
     overlay_path = schedule_path.parent / str(overlay_rel)
     if not overlay_path.is_file():
         raise FileNotFoundError(f"找不到主题叠加层文件：{overlay_path}")
