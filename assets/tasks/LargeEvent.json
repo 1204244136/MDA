@@ -328,7 +328,8 @@
                             "recognition": {
                                 "param": {
                                     "template": [
-                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory1Stage.png"
+                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory1Stage.png",
+                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory2StageNormal.png"
                                     ]
                                 }
                             }
@@ -337,7 +338,8 @@
                             "recognition": {
                                 "param": {
                                     "template": [
-                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory1StageRepeatable.png"
+                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory1StageRepeatable.png",
+                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory2StageNormalRepeatable.png"
                                     ]
                                 }
                             }
