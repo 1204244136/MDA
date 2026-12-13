@@ -61,7 +61,15 @@
                     "name": "LimitedTimeRewards"
                 },
                 {
-                    "name": "LuckyBoxOpening"
+                    "name": "LuckyBoxOpening",
+                    "option": {
+                        "LuckyBoxOpeningUseRecruitmentItems": "Yes",
+                        "LuckyBoxOpeningOpenBurstManualBox": "Yes",
+                        "LuckyBoxOpeningBurstManual": "III",
+                        "LuckyBoxOpeningOpenSkillManualBox": "Yes",
+                        "LuckyBoxOpeningSkillManual": "III",
+                        "LuckyBoxOpeningOpenProfileCustomPack": "Yes"
+                    }
                 },
                 {
                     "name": "AccountNurturing",
