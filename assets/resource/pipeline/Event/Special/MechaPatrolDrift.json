@@ -140,7 +140,8 @@
         },
         "next": [
             "MechaPatrolDriftRewardCleared",
-            "MechaPatrolDriftRetry"
+            "MechaPatrolDriftRetry",
+            "MechaPatrolDriftReturnFromResult" // 重试达上限后直接返回，防止异常清奖漏检导致无限循环
         ]
     },
     "MechaPatrolDriftRewardCleared": {
@@ -149,13 +150,13 @@
             "type": "OCR",
             "param": {
                 "roi": [
-                    617,
-                    542,
-                    89,
-                    27
-                ],
+                    479,
+                    526,
+                    322,
+                    63
+                ], // 覆盖整张奖励卡片，避免窄框切边或贴近左右图标导致偏移漏检
                 "expected": [
-                    "(?i)^CLEAR$"
+                    "(?i)CLEAR" // 放宽子串匹配，避免装饰图标并入文本时被首尾锚定误拒
                 ]
             }
         },
@@ -165,6 +166,7 @@
     },
     "MechaPatrolDriftRetry": {
         "desc": "重试并继续累计每日奖励",
+        "max_hit": 10, // 正常数局即可攒满每日奖励，限制上限避免清奖识别异常时无限循环
         "recognition": {
             "type": "OCR",
             "param": {
