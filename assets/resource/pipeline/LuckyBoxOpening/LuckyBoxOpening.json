@@ -19,40 +19,30 @@
             }
         },
         "next": [
-            "LuckyBoxOpeningClickEntryRedDot",
-            "CommonEndTask"
+            "LuckyBoxOpeningEnterInventory"
         ]
     },
-    "LuckyBoxOpeningClickEntryRedDot": {
-        "desc": "点击宝箱开启红点",
+    "LuckyBoxOpeningEnterInventory": {
+        "desc": "大厅底栏的物品栏入口",
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "OCR",
             "param": {
                 "roi": [
-                    720,
-                    635,
-                    17,
-                    16
+                    683,
+                    681,
+                    55,
+                    24
                 ],
-                "template": [
-                    "Common/RedDot.png"
+                "expected": [
+                    "物品栏"
                 ]
             }
         },
         "action": {
-            "type": "Click",
-            "param": {
-                "target_offset": [
-                    -20,
-                    20,
-                    0,
-                    0
-                ]
-            }
+            "type": "Click"
         },
         "next": [
-            "LuckyBoxOpeningEnterFlow",
-            "LuckyBoxOpeningClickEntryRedDot" //兜底：点击未生效、仍停在入口页时重新点一次
+            "LuckyBoxOpeningEnterFlow"
         ]
     },
     "LuckyBoxOpeningEnterFlow": {
