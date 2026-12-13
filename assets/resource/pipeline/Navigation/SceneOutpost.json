@@ -38,7 +38,7 @@
         "action": {
             "type": "Click"
         },
-        "timeout": 10000,
+        "timeout": 30000, // 前哨基地首次冷加载耗时较长，放宽等待窗口
         "next": [
             "OutpostMainPageEntered",
             "__ScenePrivateClickOutpost",
