@@ -36,7 +36,9 @@ func Run(args []string) error {
 }
 
 func launch(pc desktop, args []string, timeout, interval time.Duration) error {
+	const launcherWindowGrace = 2 * time.Second
 	deadline := time.Now().Add(timeout)
+	var noWindowSince time.Time
 	var opened, waitingGame bool
 	for {
 		state, err := pc.inspect()
@@ -61,11 +63,22 @@ func launch(pc desktop, args []string, timeout, interval time.Duration) error {
 				log.Info().Msg("NIKKE is already running, waiting for its window")
 				waitingGame = true
 			case state.launcher != nil:
+				noWindowSince = time.Time{}
 				waitingGame, err = pc.tryStart(state.launcher)
 				if err != nil {
 					return err
 				}
-			case !opened && !state.launcherRunning:
+			case !opened:
+				// 登录换窗也会短暂无窗。仅在进程持续驻留且无窗时，再执行一次启动器唤出托盘实例。
+				if state.launcherRunning {
+					if noWindowSince.IsZero() {
+						noWindowSince = time.Now()
+					}
+					if time.Since(noWindowSince) < launcherWindowGrace {
+						break
+					}
+					log.Info().Msg("NIKKE launcher running without a window, requesting tray restore")
+				}
 				manual, err := launcherOption(args)
 				if err != nil {
 					return err

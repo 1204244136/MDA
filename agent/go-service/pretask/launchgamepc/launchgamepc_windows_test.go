@@ -3,7 +3,9 @@ package launchgamepc
 import (
 	"errors"
 	"reflect"
+	"slices"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/MaaXYZ/maa-framework-go/v4"
@@ -30,8 +32,9 @@ func TestLauncherOption(t *testing.T) {
 }
 
 type replayDesktop struct {
-	steps   []desktopState
-	actions []string
+	steps    []desktopState
+	actions  []string
+	openedAt time.Time
 }
 
 func (pc *replayDesktop) inspect() (desktopState, error) {
@@ -44,6 +47,10 @@ func (pc *replayDesktop) inspect() (desktopState, error) {
 }
 
 func (pc *replayDesktop) open(path string) error {
+	pc.openedAt = time.Now()
+	if path == "" {
+		path = "auto"
+	}
 	pc.actions = append(pc.actions, "open "+path)
 	return nil
 }
@@ -94,4 +101,61 @@ func TestLaunchNeedsGameWindow(t *testing.T) {
 	if err := launch(pc, nil, -time.Second, 0); err == nil || len(pc.actions) > 0 {
 		t.Fatal("expired request should stop without opening the launcher")
 	}
+}
+
+func TestLauncherTrayWake(t *testing.T) {
+	hidden := desktopState{launcherRunning: true}
+	login := desktopState{launcher: &maa.DesktopWindow{WindowName: "login"}, launcherRunning: true}
+	ready := desktopState{launcher: &maa.DesktopWindow{WindowName: "ready"}, launcherRunning: true}
+	game := desktopState{game: &maa.DesktopWindow{WindowName: "NIKKE"}}
+	manual := []string{`{"LaunchGamePCLauncherPath":"Manual","LaunchGamePCLauncherExe":{"LauncherExe":"manual"}}`}
+	gap := slices.Repeat([]desktopState{hidden}, 3)
+	tray := slices.Repeat([]desktopState{hidden}, 8)
+
+	// 以正式轮询间隔覆盖登录换窗和托盘驻留，两者都可能暂时只看见启动器进程。
+	for _, tc := range []struct {
+		name    string
+		args    []string
+		steps   []desktopState
+		actions []string
+	}{
+		{"automatic", nil, slices.Concat(tray, []desktopState{ready, ready, game}), []string{"open auto", "ready", "release"}},
+		{"manual", manual, slices.Concat(tray, []desktopState{ready, game}), []string{"open manual", "ready", "release"}},
+		{"separate gaps", nil, slices.Concat(gap, []desktopState{login}, gap, []desktopState{ready, game}), []string{"login", "ready", "release"}},
+		{"cold start", manual, slices.Concat([]desktopState{{}}, tray, []desktopState{ready, game}), []string{"open manual", "ready", "release"}},
+		{"after click", nil, slices.Concat([]desktopState{ready}, tray, []desktopState{game}), []string{"ready", "release"}},
+		{"game starts during gap", nil, slices.Concat(gap, []desktopState{{gameRunning: true}}, tray, []desktopState{game}), []string{"release"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				pc := &replayDesktop{steps: tc.steps}
+				start := time.Now()
+				if err := launch(pc, tc.args, time.Minute, 500*time.Millisecond); err != nil {
+					t.Fatal(err)
+				}
+				if len(pc.steps) != 0 || !reflect.DeepEqual(pc.actions, tc.actions) {
+					t.Fatalf("remaining steps %d, actions %v, want %v", len(pc.steps), pc.actions, tc.actions)
+				}
+				if !pc.openedAt.IsZero() {
+					want := time.Duration(0)
+					if tc.steps[0].launcherRunning {
+						want = 2 * time.Second
+					}
+					if delay := pc.openedAt.Sub(start); delay != want {
+						t.Fatalf("open delay %v, want %v", delay, want)
+					}
+				}
+			})
+		})
+	}
+}
+
+func TestTrayWakeDoesNotRepeatOnTimeout(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		pc := &replayDesktop{steps: slices.Repeat([]desktopState{{launcherRunning: true}}, 610)}
+		err := launch(pc, nil, 5*time.Minute, 500*time.Millisecond)
+		if err == nil || len(pc.steps) == 0 || !reflect.DeepEqual(pc.actions, []string{"open auto"}) {
+			t.Fatalf("expected timeout after one wake, got actions %v, err %v", pc.actions, err)
+		}
+	})
 }
