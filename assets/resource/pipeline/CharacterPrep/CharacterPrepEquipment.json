@@ -91,14 +91,28 @@
         "action": {
             "type": "Click"
         },
-        "post_wait_freezes": {
-            "time": 1000,
-            "target": [
-                1062,
-                480,
-                180,
-                130
-            ]
+        "post_delay": 0,
+        "rate_limit": 200, // 结果提示短暂，点击后立即轮询
+        "next": [
+            "CharacterPrepQuickEquipSettled"
+        ]
+    },
+    "CharacterPrepQuickEquipSettled": {
+        "desc": "快捷佩戴结果提示",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    530,
+                    342,
+                    220,
+                    36
+                ],
+                "expected": [
+                    "装备穿戴完成",
+                    "无可穿戴" // 无可替换的装备时仍需检查已穿戴的部位
+                ]
+            }
         },
         "next": [
             "CharacterPrepOpenHeadDetails", // 头部卡位有 T9/T10 模板才算这件装备可用，其余部位由锚点顺序推进
