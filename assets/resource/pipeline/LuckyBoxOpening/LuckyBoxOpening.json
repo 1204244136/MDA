@@ -62,6 +62,7 @@
             "[JumpBack]LuckyBoxOpeningSelectUpgradingCategory",
             "[JumpBack]LuckyBoxOpeningSelectSkillsCategory",
             "[JumpBack]LuckyBoxOpeningUseRecruitmentItems",
+            "[JumpBack]LuckyBoxOpeningOpenManualBoxes",
             "[JumpBack]LuckyBoxOpeningOpenProfileCustomPack",
             "CommonEndTask"
         ]
@@ -507,6 +508,40 @@
             "LuckyBoxOpeningClickConfirm" //兜底
         ]
     },
+    "LuckyBoxOpeningOpenManualBoxes": {
+        "desc": "手册自选宝箱", // 任一手册选项开启后，单独切回技能分类
+        "enabled": false,
+        "max_hit": 1,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    10,
+                    140,
+                    60,
+                    340
+                ],
+                "template": "LuckyBoxOpening/Skills.png"
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 500,
+            "target": [
+                61,
+                173,
+                1170,
+                447
+            ]
+        },
+        "next": [
+            "[JumpBack]LuckyBoxOpeningOpenBurstManualBox",
+            "[JumpBack]LuckyBoxOpeningOpenSkillManualBox",
+            "CommonEndTask"
+        ]
+    },
     "LuckyBoxOpeningOpenProfileCustomPack": {
         "desc": "点红点开启简介个性化礼包", // 「全部使用」不会勾选简介个性化礼包，走完后切到其他分类检查前 3 格红点开启
         "enabled": true, // 由选项 LuckyBoxOpeningOpenProfileCustomPack 控制，默认开启
@@ -520,7 +555,7 @@
                     60,
                     50
                 ],
-                "template": "LuckyBoxOpening/Others.png" // 小模板仅框住第 6 栏区域，避免跨栏误匹配
+                "template": "LuckyBoxOpening/Others.png" // 限定在省略号图标所在区域，避免跨栏误匹配
             }
         },
         "action": {

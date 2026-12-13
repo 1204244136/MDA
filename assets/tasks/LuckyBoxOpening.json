@@ -10,6 +10,8 @@
             ],
             "option": [
                 "LuckyBoxOpeningUseRecruitmentItems",
+                "LuckyBoxOpeningOpenBurstManualBox",
+                "LuckyBoxOpeningOpenSkillManualBox",
                 "LuckyBoxOpeningOpenProfileCustomPack"
             ],
             "doc": [
@@ -21,7 +23,6 @@
         "LuckyBoxOpeningUseRecruitmentItems": {
             "type": "switch",
             "label": "$option.LuckyBoxOpeningUseRecruitmentItems.label",
-            "description": "$option.LuckyBoxOpeningUseRecruitmentItems.description",
             "cases": [
                 {
                     "name": "Yes",
@@ -42,10 +43,167 @@
             ],
             "default_case": "Yes"
         },
+        "LuckyBoxOpeningOpenBurstManualBox": {
+            "type": "switch",
+            "label": "$option.LuckyBoxOpeningOpenBurstManualBox.label",
+            "icon": "resource/image/icon/BurstManualSelectionBox.png",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "LuckyBoxOpeningBurstManual"
+                    ],
+                    "pipeline_override": {
+                        "LuckyBoxOpeningOpenManualBoxes": {
+                            "enabled": true
+                        },
+                        "LuckyBoxOpeningOpenBurstManualBox": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "LuckyBoxOpeningOpenBurstManualBox": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "No"
+        },
+        "LuckyBoxOpeningBurstManual": {
+            "type": "select",
+            "label": "$option.LuckyBoxOpeningBurstManual.label",
+            "cases": [
+                {
+                    "name": "I",
+                    "label": "$option.LuckyBoxOpeningBurstManual.I",
+                    "icon": "resource/image/icon/BurstManualI.png",
+                    "pipeline_override": {
+                        "LuckyBoxOpeningBurstManual": {
+                            "recognition": {
+                                "param": {
+                                    "template": "LuckyBoxOpening/BurstManualI.png"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "II",
+                    "label": "$option.LuckyBoxOpeningBurstManual.II",
+                    "icon": "resource/image/icon/BurstManualII.png",
+                    "pipeline_override": {
+                        "LuckyBoxOpeningBurstManual": {
+                            "recognition": {
+                                "param": {
+                                    "template": "LuckyBoxOpening/BurstManualII.png"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "III",
+                    "label": "$option.LuckyBoxOpeningBurstManual.III",
+                    "icon": "resource/image/icon/BurstManualIII.png",
+                    "pipeline_override": {
+                        "LuckyBoxOpeningBurstManual": {
+                            "recognition": {
+                                "param": {
+                                    "template": "LuckyBoxOpening/BurstManualIII.png"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "III"
+        },
+        "LuckyBoxOpeningOpenSkillManualBox": {
+            "type": "switch",
+            "label": "$option.LuckyBoxOpeningOpenSkillManualBox.label",
+            "icon": "resource/image/icon/SkillManualSelectionBox.png",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "LuckyBoxOpeningSkillManual"
+                    ],
+                    "pipeline_override": {
+                        "LuckyBoxOpeningOpenManualBoxes": {
+                            "enabled": true
+                        },
+                        "LuckyBoxOpeningOpenSkillManualBox": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "LuckyBoxOpeningOpenSkillManualBox": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "No"
+        },
+        "LuckyBoxOpeningSkillManual": {
+            "type": "select",
+            "label": "$option.LuckyBoxOpeningSkillManual.label",
+            "cases": [
+                {
+                    "name": "I",
+                    "label": "$option.LuckyBoxOpeningSkillManual.I",
+                    "icon": "resource/image/icon/SkillManualI.png",
+                    "pipeline_override": {
+                        "LuckyBoxOpeningSkillManual": {
+                            "recognition": {
+                                "param": {
+                                    "template": "LuckyBoxOpening/SkillManualI.png"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "II",
+                    "label": "$option.LuckyBoxOpeningSkillManual.II",
+                    "icon": "resource/image/icon/SkillManualII.png",
+                    "pipeline_override": {
+                        "LuckyBoxOpeningSkillManual": {
+                            "recognition": {
+                                "param": {
+                                    "template": "LuckyBoxOpening/SkillManualII.png"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "III",
+                    "label": "$option.LuckyBoxOpeningSkillManual.III",
+                    "icon": "resource/image/icon/SkillManualIII.png",
+                    "pipeline_override": {
+                        "LuckyBoxOpeningSkillManual": {
+                            "recognition": {
+                                "param": {
+                                    "template": "LuckyBoxOpening/SkillManualIII.png"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "III"
+        },
         "LuckyBoxOpeningOpenProfileCustomPack": {
             "type": "switch",
             "label": "$option.LuckyBoxOpeningOpenProfileCustomPack.label",
-            "description": "$option.LuckyBoxOpeningOpenProfileCustomPack.description",
             "cases": [
                 {
                     "name": "Yes",

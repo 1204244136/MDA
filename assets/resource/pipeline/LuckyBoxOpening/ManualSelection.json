@@ -1,0 +1,378 @@
+{
+    "LuckyBoxOpeningOpenBurstManualBox": {
+        "desc": "爆裂手册自选宝箱",
+        "enabled": false,
+        "max_hit": 1,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    61,
+                    173,
+                    1170,
+                    447
+                ],
+                "template": "LuckyBoxOpening/BurstManualBox.png",
+                "threshold": 0.77, // 仅取箱体左侧标记，排除相似的技能和代码标记
+                "order_by": "Score"
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                460,
+                150,
+                360,
+                444
+            ]
+        },
+        "next": [
+            "LuckyBoxOpeningFindBurstManual",
+            "[JumpBack]CommonClosePage",
+            "LuckyBoxOpeningSkillsSelected"
+        ]
+    },
+    "LuckyBoxOpeningOpenSkillManualBox": {
+        "desc": "技能手册自选宝箱",
+        "enabled": false,
+        "max_hit": 1,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    61,
+                    173,
+                    1170,
+                    447
+                ],
+                "template": "LuckyBoxOpening/SkillManualBox.png",
+                "threshold": 0.77, // 仅取箱体左侧标记，排除相似的爆裂和代码标记
+                "order_by": "Score"
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                460,
+                150,
+                360,
+                444
+            ]
+        },
+        "next": [
+            "LuckyBoxOpeningFindSkillManual",
+            "[JumpBack]CommonClosePage",
+            "LuckyBoxOpeningSkillsSelected"
+        ]
+    },
+    "LuckyBoxOpeningBurstManual": {
+        "desc": "所选等级的爆裂手册",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    505,
+                    350,
+                    290,
+                    76
+                ],
+                "template": "LuckyBoxOpening/BurstManualIII.png",
+                "threshold": 0.8, // 手册边框相同，避免相邻等级串选
+                "order_by": "Score"
+            }
+        }
+    },
+    "LuckyBoxOpeningSkillManual": {
+        "desc": "所选等级的技能手册",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    505,
+                    350,
+                    290,
+                    76
+                ],
+                "template": "LuckyBoxOpening/SkillManualIII.png",
+                "threshold": 0.8, // 手册边框相同，避免相邻等级串选
+                "order_by": "Score"
+            }
+        }
+    },
+    "LuckyBoxOpeningManualBoxUnlocked": {
+        "desc": "宝箱未上锁",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    775,
+                    188,
+                    42,
+                    51
+                ],
+                "template": "LuckyBoxOpening/ManualBoxUnlocked.png"
+            }
+        }
+    },
+    "LuckyBoxOpeningFindBurstManual": {
+        "desc": "核对爆裂宝箱和手册",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "LuckyBoxOpeningBurstManual",
+                    "LuckyBoxOpeningManualBoxUnlocked",
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [
+                                    572,
+                                    279,
+                                    138,
+                                    37
+                                ],
+                                "expected": [
+                                    "爆裂手册自选宝箱"
+                                ]
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "anchor": "LuckyBoxOpeningManualIcon",
+        "next": [
+            "LuckyBoxOpeningClickManualQuantity"
+        ]
+    },
+    "LuckyBoxOpeningFindSkillManual": {
+        "desc": "核对技能宝箱和手册",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "LuckyBoxOpeningSkillManual",
+                    "LuckyBoxOpeningManualBoxUnlocked",
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [
+                                    572,
+                                    279,
+                                    138,
+                                    37
+                                ],
+                                "expected": [
+                                    "技能手册自选宝箱"
+                                ]
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "anchor": "LuckyBoxOpeningManualIcon",
+        "next": [
+            "LuckyBoxOpeningClickManualQuantity"
+        ]
+    },
+    "LuckyBoxOpeningClickManualQuantity": {
+        "desc": "所选手册下方的数量框",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": "[Anchor]LuckyBoxOpeningManualIcon",
+                "roi_offset": [
+                    2,
+                    54,
+                    -4,
+                    -17
+                ], // 沿手册中心向下，避开两侧加减按钮
+                "expected": [
+                    "^0$"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "next": [
+            "LuckyBoxOpeningClickManualMax"
+        ]
+    },
+    "LuckyBoxOpeningClickManualMax": {
+        "desc": "自选箱的最大兑换数量",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    746,
+                    249,
+                    52,
+                    38
+                ],
+                "expected": [
+                    "MAX"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "next": [
+            "LuckyBoxOpeningConfirmManualQuantity"
+        ]
+    },
+    "LuckyBoxOpeningConfirmManualQuantity": {
+        "desc": "数量滑块已到最右端",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [
+                                    634,
+                                    382,
+                                    49,
+                                    30
+                                ],
+                                "expected": [
+                                    "确认"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "ColorMatch",
+                            "param": {
+                                "roi": [
+                                    775,
+                                    295,
+                                    23,
+                                    21
+                                ],
+                                "lower": [
+                                    0,
+                                    140,
+                                    190
+                                ],
+                                "upper": [
+                                    80,
+                                    255,
+                                    255
+                                ],
+                                "count": 100
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "next": [
+            "LuckyBoxOpeningUseManualBox"
+        ]
+    },
+    "LuckyBoxOpeningUseManualBox": {
+        "desc": "自选宝箱的使用按钮已亮起",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [
+                                    635,
+                                    552,
+                                    44,
+                                    32
+                                ],
+                                "expected": [
+                                    "使用"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "ColorMatch",
+                            "param": {
+                                "roi": [
+                                    592,
+                                    552,
+                                    84,
+                                    31
+                                ],
+                                "lower": [
+                                    0,
+                                    140,
+                                    190
+                                ],
+                                "upper": [
+                                    80,
+                                    215,
+                                    255
+                                ],
+                                "count": 800
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 1000,
+            "target": [
+                400,
+                240,
+                480,
+                220
+            ],
+            "rate_limit": 200
+        },
+        "next": [
+            "[JumpBack]CommonConfirmReward",
+            "LuckyBoxOpeningSkillsSelected"
+        ]
+    },
+    "LuckyBoxOpeningSkillsSelected": {
+        "desc": "已回到技能分类",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": "LuckyBoxOpeningOpenManualBoxes", // 复用手册流程进入技能分类时的图标框，等弹层遮罩消失且蓝底恢复
+                "lower": [
+                    0,
+                    140,
+                    190
+                ],
+                "upper": [
+                    80,
+                    215,
+                    255
+                ],
+                "count": 200
+            }
+        }
+    }
+}
