@@ -82,6 +82,7 @@
     },
     "TribeTowerChooseStage": {
         "desc": "选择关卡",
+        "max_hit": 15, // 兼容周日多塔与单塔重试，防止无法打开战斗面板时无限自环
         "recognition": {
             "type": "OCR",
             "param": {
@@ -107,7 +108,16 @@
                 ]
             }
         },
-        "post_wait_freezes": 500,
+        "post_wait_freezes": {
+            "time": 500, // 等战斗入口区域稳定，避免默认只盯 STAGE 小框提前返回
+            "target": [
+                534,
+                534,
+                294,
+                151
+            ],
+            "rate_limit": 200
+        },
         "next": [
             "TribeTowerBattleFlow",
             "TribeTowerChooseStage"
@@ -115,6 +125,14 @@
     },
     "TribeTowerBattleFlow": {
         "desc": "无限之塔战斗流程",
+        "recognition": {
+            "type": "And", // 确认进入战斗准备页再转交战斗流程，避免 DirectHit 抢跑直接点返回退塔
+            "param": {
+                "all_of": [
+                    "BattleMainVisible"
+                ]
+            }
+        },
         "next": [
             "[JumpBack]BattleEntryFlow",
             "[JumpBack]CommonCloseSale",
