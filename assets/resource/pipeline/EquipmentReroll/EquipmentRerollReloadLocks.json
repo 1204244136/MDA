@@ -97,10 +97,11 @@
                 "custom_action": "EquipmentRerollRetryGateAction", // 按时间窗口计连续命中（默认 5s 内 3 次）判断原地打转，超限才转 Failed。不能用 max_hit：它是任务级累计，反复加载会误伤
                 "custom_action_param": {
                     "key": "reload_locks_done",
-                    "retry": "EquipmentRerollReloadLocksDone",
+                    "retry": "EquipmentRerollReloadLocks",
                     "give_up": "EquipmentRerollReloadLocksFailed",
                     "next": [
                         "EquipmentRerollReloadLocksDone",
+                        "EquipmentRerollReloadLocks",
                         "__EquipmentRerollRetryGateReloadLocksDone"
                     ]
                 }

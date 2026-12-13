@@ -8,10 +8,19 @@ import (
 )
 
 type recoveryPipelineNode struct {
-	Next    []string `json:"next"`
-	OnError []string `json:"on_error"`
-	Timeout int      `json:"timeout"`
-	Action  struct {
+	Next        []string `json:"next"`
+	OnError     []string `json:"on_error"`
+	Timeout     int      `json:"timeout"`
+	Inverse     bool     `json:"inverse"`
+	Recognition struct {
+		Type  string `json:"type"`
+		Param struct {
+			AnyOf   []string `json:"any_of"`
+			OrderBy string   `json:"order_by"`
+			Index   int      `json:"index"`
+		} `json:"param"`
+	} `json:"recognition"`
+	Action struct {
 		Param struct {
 			CustomAction string `json:"custom_action"`
 			CustomParam  struct {
@@ -116,5 +125,62 @@ func TestRecordRerollCostHasResultUnreadableExit(t *testing.T) {
 	// 数值模式 override 把 next 直连 EquipmentRerollResultPage，因此记账节点也必须自带出口。
 	if len(node.OnError) != 1 || node.OnError[0] != failed {
 		t.Fatalf("EquipmentRerollRecordRerollCost on_error = %v; unreadable result would fail the task without a user-visible reason", node.OnError)
+	}
+}
+
+func TestReturnToDecideWaitsForPopupsClosed(t *testing.T) {
+	mainNodes := loadRecoveryPipeline(t, "EquipmentReroll.json")
+	valueNodes := loadRecoveryPipeline(t, "EquipmentRerollChangeValue.json")
+
+	closeNode, ok := mainNodes["__EquipmentRerollClosePopup"]
+	if !ok {
+		t.Fatal("__EquipmentRerollClosePopup 未定义")
+	}
+	if closeNode.Recognition.Type != "TemplateMatch" ||
+		closeNode.Recognition.Param.OrderBy != "Vertical" ||
+		closeNode.Recognition.Param.Index != -1 {
+		t.Fatalf("__EquipmentRerollClosePopup recognition = %+v, want TemplateMatch Vertical index -1", closeNode.Recognition)
+	}
+
+	returnNodes := []struct {
+		name string
+		node recoveryPipelineNode
+	}{
+		{name: "EquipmentRerollReturnToDecide", node: mainNodes["EquipmentRerollReturnToDecide"]},
+		{name: "EquipmentRerollSingleReturnToDecide", node: mainNodes["EquipmentRerollSingleReturnToDecide"]},
+		{name: "EquipmentRerollValueReturnToDecide", node: valueNodes["EquipmentRerollValueReturnToDecide"]},
+	}
+	for _, tc := range returnNodes {
+		if len(tc.node.Next) != 2 || tc.node.Next[0] != "[JumpBack]__EquipmentRerollClosePopup" {
+			t.Fatalf("%s next = %v, want len 2 starting with [JumpBack]__EquipmentRerollClosePopup", tc.name, tc.node.Next)
+		}
+	}
+
+	decideNodes := []struct {
+		name string
+		node recoveryPipelineNode
+	}{
+		{name: "EquipmentRerollDecide", node: mainNodes["EquipmentRerollDecide"]},
+		{name: "EquipmentRerollSingleDecide", node: mainNodes["EquipmentRerollSingleDecide"]},
+		{name: "EquipmentRerollValueDecide", node: valueNodes["EquipmentRerollValueDecide"]},
+		{name: "EquipmentRerollAfterMaterialCheck", node: mainNodes["EquipmentRerollAfterMaterialCheck"]},
+	}
+	for _, tc := range decideNodes {
+		if !tc.node.Inverse || tc.node.Recognition.Type != "Or" {
+			t.Fatalf("%s must use inverse Or recognition, got inverse=%v type=%q", tc.name, tc.node.Inverse, tc.node.Recognition.Type)
+		}
+		hasTitle := false
+		hasButton := false
+		for _, item := range tc.node.Recognition.Param.AnyOf {
+			if item == "__EquipmentRerollChangeEffectTitle" {
+				hasTitle = true
+			}
+			if item == "__EquipmentRerollValueDetailsButton" {
+				hasButton = true
+			}
+		}
+		if !hasTitle || !hasButton {
+			t.Fatalf("%s any_of = %v, want both __EquipmentRerollChangeEffectTitle and __EquipmentRerollValueDetailsButton", tc.name, tc.node.Recognition.Param.AnyOf)
+		}
 	}
 }

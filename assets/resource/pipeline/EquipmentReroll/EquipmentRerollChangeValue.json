@@ -56,6 +56,16 @@
     },
     "EquipmentRerollValueDecide": {
         "desc": "数值重洗决策分发", // 达标直接进摘要；未达标由 ValueDecideAction 打开选定部位详情，回来后经上方锚点进锁定链
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "__EquipmentRerollChangeEffectTitle",
+                    "__EquipmentRerollValueDetailsButton"
+                ]
+            }
+        },
+        "inverse": true, // 确认顶层确认页与下层详情页弹窗均已关闭后才允许选装
         "action": {
             "type": "Custom",
             "param": {
@@ -73,11 +83,12 @@
         ]
     },
     "EquipmentRerollValueReturnToDecide": {
-        "desc": "回人物页重新调度", // 先 [JumpBack] 关页面回人物页，再回决策节点按已提交快照重算下一步；关不掉时直接重调度
+        "desc": "回人物页重新调度", // 先优先关闭顶层再关下层弹窗，确认无弹窗后再回决策节点按已提交快照重算下一步
         "pre_delay": 0,
         "post_delay": 0,
+        "rate_limit": 200,
         "next": [
-            "[JumpBack]CommonClosePage",
+            "[JumpBack]__EquipmentRerollClosePopup",
             "EquipmentRerollValueDecide"
         ]
     },

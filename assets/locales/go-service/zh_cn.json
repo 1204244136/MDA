@@ -15,7 +15,7 @@
     "tasker.equipment_reroll.config_invalid": "洗词条配置无效：请检查重洗内容、模式及目标设置（数值目标单件 1～15、四件合计 1～60）。",
     "tasker.equipment_reroll.confirm_not_advanced": "⚠️ 效果变更确认后未进入结果页，可能是材料不足、按钮未生效或页面异常。任务已停止，请检查当前页面和材料余额后重试。",
     "tasker.equipment_reroll.cost_unreadable": "⚠️ 未能在限定重试次数内读出确认页的消耗数量（订制模块 / 自订密钥）。为避免在费用未知的情况下继续消耗材料，任务已停止。请确认当前页面完整显示「消耗材料」栏后重试。",
-    "tasker.equipment_reroll.details_page_not_opened": "⚠️ 点击装备后未能在限定时间内打开装备详情页。若使用后台输入方式（截图 FramePool/PrintWindow + 鼠标 SendMessage/PostMessage），游戏窗口可能不接受合成点击；请改用前台方式（截图 ScreenDC + 鼠标 Interception/Seize），并让游戏窗口保持可见、未被遮挡后重试。",
+    "tasker.equipment_reroll.details_page_not_opened": "⚠️ 点击装备后未能在限定时间内打开装备详情页。请确认游戏窗口保持可见、未被遮挡，且上一个装备弹窗已关闭后重试。",
     "tasker.equipment_reroll.effects": "%s扫描：\n%s\n%s\n%s",
     "tasker.equipment_reroll.effects_changed": "%s已变更：\n%s\n%s\n%s",
     "tasker.equipment_reroll.empty_slot": "（空槽位）",

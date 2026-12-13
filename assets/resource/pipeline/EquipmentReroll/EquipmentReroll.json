@@ -59,6 +59,16 @@
     },
     "EquipmentRerollDecide": {
         "desc": "角色模式决策分发", // 先判断全部完成，再通过全局 1 步前瞻选择收益最高的部位（自定义配额）。四个 AfterOpen<部位> 锚点都指回 LockGate：打开任一部位详情后统一先过锁定检查
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "__EquipmentRerollChangeEffectTitle",
+                    "__EquipmentRerollValueDetailsButton"
+                ]
+            }
+        },
+        "inverse": true, // 确认顶层确认页与下层详情页弹窗均已关闭后才允许选装，防止带着未关闭弹窗抢跑
         "anchor": {
             "EquipmentRerollAfterOpenHead": "EquipmentRerollLockGate",
             "EquipmentRerollAfterOpenArms": "EquipmentRerollLockGate",
@@ -325,8 +335,15 @@
     "EquipmentRerollAfterMaterialCheck": {
         "desc": "四件扫描后的路由", // 四件扫描完成后按入口与模式路由：独立检测→结束；角色→Decide；单件→SingleDecide。模式只认 attach.mode，别用目标是否为空反推，否则非法单件配置会静默退化成角色模式
         "recognition": {
-            "type": "DirectHit"
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "__EquipmentRerollChangeEffectTitle",
+                    "__EquipmentRerollValueDetailsButton"
+                ]
+            }
         },
+        "inverse": true, // 确认详情页弹窗已关闭后再路由，避免遮罩下误触发后续点击
         "pre_delay": 0,
         "action": {
             "type": "Custom",
@@ -1693,20 +1710,58 @@
         "rate_limit": 100,
         "next": []
     },
+    "__EquipmentRerollClosePopup": {
+        "desc": "优先关闭顶层弹窗",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    775,
+                    31,
+                    52,
+                    311
+                ],
+                "template": [
+                    "Common/CloseButton1.png",
+                    "Common/CloseButton2.png",
+                    "Common/CloseButton3.png",
+                    "Common/CloseButton4.png",
+                    "Common/CloseButton5.png",
+                    "Common/CloseButton6.png"
+                ],
+                "green_mask": true,
+                "order_by": "Vertical", // 双层弹窗同屏时先关位置靠下的顶层确认页，避免误点下层按钮导致悬停残影拉低匹配分
+                "index": -1
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 350 // 等弹窗退场稳定后再重查；人物页有动态背景，不能挂冻结等待
+    },
     "EquipmentRerollReturnToDecide": {
-        "desc": "一次变更后回调度", // 一次效果变更完成：关闭页面回到人物页，基于已刷新的快照直接重新调度，不再全量扫描四件装备
+        "desc": "一次变更后回调度", // 一次效果变更完成：优先关闭顶层再关下层弹窗，确认无弹窗后再基于已刷新快照重新调度
         "pre_delay": 0,
         "post_delay": 0,
+        "rate_limit": 200,
         "next": [
-            "[JumpBack]CommonClosePage",
+            "[JumpBack]__EquipmentRerollClosePopup",
             "EquipmentRerollDecide"
         ]
     },
     "EquipmentRerollSingleDecide": {
         "desc": "单件模式决策", // 达标 → 摘要/结束；目标不可达 → 告知用户并结束；否则打开部位详情。部位与目标从承载点 attach 读取，别在这里再抄一份配置
         "recognition": {
-            "type": "DirectHit"
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "__EquipmentRerollChangeEffectTitle",
+                    "__EquipmentRerollValueDetailsButton"
+                ]
+            }
         },
+        "inverse": true, // 确认顶层确认页与下层详情页弹窗均已关闭后才允许选装
         "action": {
             "type": "Custom",
             "param": {
@@ -1727,8 +1782,9 @@
         "desc": "单件一次变更完成：关闭回单件决策（不重扫）",
         "pre_delay": 0,
         "post_delay": 0,
+        "rate_limit": 200,
         "next": [
-            "[JumpBack]CommonClosePage",
+            "[JumpBack]__EquipmentRerollClosePopup",
             "EquipmentRerollSingleDecide"
         ]
     },

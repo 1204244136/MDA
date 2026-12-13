@@ -259,7 +259,7 @@
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "EquipmentRerollFailAction", // 四个部位的 Open*Details 共用本节点兜底；reason 决定 i18n 文案（会提示后台输入方式可能点不动，建议换前台方式）
+                "custom_action": "EquipmentRerollFailAction", // 四个部位的 Open*Details 共用本节点兜底；reason 决定 i18n 提示文案
                 "custom_action_param": {
                     "reason": "details_page_not_opened"
                 }
