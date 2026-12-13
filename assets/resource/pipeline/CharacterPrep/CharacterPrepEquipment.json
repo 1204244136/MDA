@@ -130,6 +130,7 @@
             "type": "Click"
         },
         "anchor": {
+            "CharacterPrepAfterUpgrade": "CharacterPrepOpenHeadDetails", // T9 升满领奖后返回角色装备页，重开当前部位再改造
             "CharacterPrepAfterMatched": "CharacterPrepOpenArmsDetails" // 部位顺序：头部→臂部→身躯→腿部，腿部走完进阶段四
         },
         "post_wait_freezes": {
@@ -174,6 +175,7 @@
             "type": "Click"
         },
         "anchor": {
+            "CharacterPrepAfterUpgrade": "CharacterPrepOpenArmsDetails",
             "CharacterPrepAfterMatched": "CharacterPrepOpenTorsoDetails"
         },
         "post_wait_freezes": {
@@ -218,6 +220,7 @@
             "type": "Click"
         },
         "anchor": {
+            "CharacterPrepAfterUpgrade": "CharacterPrepOpenTorsoDetails",
             "CharacterPrepAfterMatched": "CharacterPrepOpenLegsDetails"
         },
         "post_wait_freezes": {
@@ -262,6 +265,7 @@
             "type": "Click"
         },
         "anchor": {
+            "CharacterPrepAfterUpgrade": "CharacterPrepOpenLegsDetails",
             "CharacterPrepAfterMatched": "CharacterPrepPhaseFourStart" // 四件都走完阶段二/三后进入阶段四，由入口按选项分发
         },
         "post_wait_freezes": {
@@ -306,6 +310,7 @@
             "type": "Click"
         },
         "anchor": {
+            "CharacterPrepAfterUpgrade": "CharacterPrepNextAfterHeadT10", // T10 无需改造，强化后直接处理下一部位
             "CharacterPrepAfterMatched": "CharacterPrepNextAfterHeadT10" // 部位顺序：头部→臂部→身躯→腿部
         },
         "post_wait_freezes": {
@@ -350,6 +355,7 @@
             "type": "Click"
         },
         "anchor": {
+            "CharacterPrepAfterUpgrade": "CharacterPrepNextAfterArmsT10",
             "CharacterPrepAfterMatched": "CharacterPrepNextAfterArmsT10"
         },
         "post_wait_freezes": {
@@ -394,6 +400,7 @@
             "type": "Click"
         },
         "anchor": {
+            "CharacterPrepAfterUpgrade": "CharacterPrepNextAfterTorsoDetailsT10",
             "CharacterPrepAfterMatched": "CharacterPrepNextAfterTorsoDetailsT10"
         },
         "post_wait_freezes": {
@@ -438,6 +445,7 @@
             "type": "Click"
         },
         "anchor": {
+            "CharacterPrepAfterUpgrade": "CharacterPrepEquipmentFinish",
             "CharacterPrepAfterMatched": "CharacterPrepEquipmentFinish" // 阶段四收尾
         },
         "post_wait_freezes": {
@@ -815,9 +823,9 @@
         },
         "next": [
             "[JumpBack]CommonConfirmReward", // 溢出返还：先把奖励领掉
-            "CharacterPrepClickBreakthrough", // 关掉升级弹窗后，T9 详情页还有「装备改造」按钮
+            "CharacterPrepClickBreakthrough", // T9 详情还在时直接改造
             "[JumpBack]CommonClosePage", // T10 页没有改造入口，关掉弹窗进下一部位
-            "[Anchor]CharacterPrepAfterMatched"
+            "[Anchor]CharacterPrepAfterUpgrade"
         ]
     },
     "CharacterPrepEquipmentFinish": {
