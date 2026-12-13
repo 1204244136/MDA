@@ -1,4 +1,9 @@
 {
+    "pretask.launch_game_pc.failed": "Launch Game (PC) failed",
+    "pretask.launch_game_pc.game_timeout": "Timed out waiting for the NIKKE window. Check whether the game started.",
+    "pretask.launch_game_pc.launcher_timeout": "The start button was unavailable. Check that the launcher is signed in, up to date and unobstructed.",
+    "pretask.launch_game_pc.path": "Launcher not found. Select nikke_launcher.exe manually in the task settings.",
+    "pretask.launch_game_pc.start": "Could not open the launcher. Check the program path and administrator privileges.",
     "tasker.aspect_ratio_warning.controller_label": "Current controller:",
     "tasker.aspect_ratio_warning.current_resolution": "Current resolution:",
     "tasker.aspect_ratio_warning.desc": "💡 Adjust the resolution and run the task again.",

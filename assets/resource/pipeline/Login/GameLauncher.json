@@ -1,0 +1,33 @@
+{
+    "GameLauncherMain": {
+        "desc": "检查启动器是否已完成登录",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "timeout": 2500, // 登录换窗时旧窗口可能已无法截图，及时交回预任务重新找窗
+        "next": [
+            "GameLauncherClickStart",
+            "CommonEndTask"
+        ]
+    },
+    "GameLauncherClickStart": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    595,
+                    320,
+                    77
+                ],
+                "expected": [
+                    "^启动$"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 0
+    }
+}

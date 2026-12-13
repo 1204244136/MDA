@@ -119,6 +119,7 @@
     ],
     "task": [],
     "import": [
+        "tasks/pretasks/LaunchGamePC.json",
         "tasks/EnterHall.json",
         "tasks/CashShop.json",
         "tasks/Shop.json",

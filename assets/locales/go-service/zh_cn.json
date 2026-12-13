@@ -1,4 +1,9 @@
 {
+    "pretask.launch_game_pc.failed": "启动游戏（PC）失败",
+    "pretask.launch_game_pc.game_timeout": "等待 NIKKE 游戏窗口超时，请检查游戏是否正常启动。",
+    "pretask.launch_game_pc.launcher_timeout": "未找到可用的启动按钮，请检查启动器是否已登录、更新完成且窗口未被遮挡。",
+    "pretask.launch_game_pc.path": "找不到启动器，请在任务设置中手动选择 nikke_launcher.exe。",
+    "pretask.launch_game_pc.start": "无法打开启动器，请检查程序路径和管理员权限。",
     "tasker.aspect_ratio_warning.controller_label": "当前控制器：",
     "tasker.aspect_ratio_warning.current_resolution": "当前分辨率：",
     "tasker.aspect_ratio_warning.desc": "💡 请调整分辨率后重新运行任务。",

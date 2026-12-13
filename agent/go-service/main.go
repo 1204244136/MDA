@@ -9,12 +9,17 @@ import (
 	"github.com/1204244136/MDA/agent/go-service/pkg/i18n"
 	"github.com/1204244136/MDA/agent/go-service/pkg/parentwatch"
 	"github.com/1204244136/MDA/agent/go-service/pkg/pienv"
+	"github.com/1204244136/MDA/agent/go-service/pretask/launchgamepc"
 	"github.com/1204244136/MDA/agent/go-service/taskersink/membership"
 	"github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
 
 func main() {
+	os.Exit(run())
+}
+
+func run() int {
 	logFile, err := initLogger()
 	if err != nil {
 		log.Fatal().
@@ -43,14 +48,10 @@ func main() {
 	pienv.Init()
 	i18n.Init()
 
-	if len(os.Args) < 2 {
-		log.Fatal().Msg("Usage: go-service <identifier>")
+	if len(os.Args) < 2 || (os.Args[1] == "--pretask" && (len(os.Args) < 3 || os.Args[2] != "LaunchGamePC" || len(os.Args) > 4)) {
+		log.Error().Msg("Usage: go-service <identifier> | go-service --pretask LaunchGamePC [options-json]")
+		return 1
 	}
-
-	identifier := os.Args[len(os.Args)-1]
-	log.Info().
-		Str("identifier", identifier).
-		Msg("Starting agent server")
 
 	// Initialize MAA framework first (required before any other MAA calls)
 	// Android 由宿主提供 nativeLibraryDir，桌面继续使用 maafw 子目录。
@@ -84,6 +85,18 @@ func main() {
 			Msg("Toolkit config option initialized")
 	}
 
+	// PI 预任务在连接游戏之前独立运行，通过退出码通知客户端，不启动 Agent 或任务检查。
+	if os.Args[1] == "--pretask" {
+		if err := launchgamepc.Run(os.Args[3:]); err != nil {
+			log.Error().Err(err).Msg(i18n.T("pretask.launch_game_pc.failed"))
+			return 1
+		}
+		return 0
+	}
+
+	identifier := os.Args[len(os.Args)-1]
+	log.Info().Str("identifier", identifier).Msg("Starting agent server")
+
 	// Set version for membership debug-mode detection
 	membership.SetVersion(Version)
 	membership.SetClientName(pienv.ClientName())
@@ -107,6 +120,7 @@ func main() {
 	maa.AgentServerShutDown()
 	log.Info().
 		Msg("Agent server shutdown")
+	return 0
 }
 
 func frameworkLibDir() string {

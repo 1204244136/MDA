@@ -1,0 +1,53 @@
+{
+    "pretask": {
+        "controller": [
+            "AAA"
+        ],
+        "exec": "agent/go-service",
+        "args": [
+            "--pretask",
+            "LaunchGamePC"
+        ],
+        "name": "LaunchGamePC",
+        "label": "$pretask.LaunchGamePC.label",
+        "description": "$pretask.LaunchGamePC.description",
+        "option": [
+            "LaunchGamePCLauncherPath"
+        ]
+    },
+    "option": {
+        "LaunchGamePCLauncherPath": {
+            "type": "select",
+            "label": "$option.LaunchGamePCLauncherPath.label",
+            "cases": [
+                {
+                    "name": "Auto",
+                    "label": "$option.LaunchGamePCLauncherPath.Auto"
+                },
+                {
+                    "name": "Manual",
+                    "label": "$option.LaunchGamePCLauncherPath.Manual",
+                    "option": [
+                        "LaunchGamePCLauncherExe"
+                    ]
+                }
+            ],
+            "default_case": "Auto"
+        },
+        "LaunchGamePCLauncherExe": {
+            "type": "input",
+            "label": "$option.LaunchGamePCLauncherExe.label",
+            "inputs": [
+                {
+                    "name": "LauncherExe",
+                    "label": "$option.LaunchGamePCLauncherExe.LauncherExe.label",
+                    "default": "",
+                    "input_type": "file",
+                    "pipeline_type": "string",
+                    "verify": "^(\"?)(?:[A-Za-z]:|[\\\\/])(?:[\\\\/][^\"\\\\/\\r\\n]+)*[\\\\/][Nn][Ii][Kk][Kk][Ee]_[Ll][Aa][Uu][Nn][Cc][Hh][Ee][Rr]\\.[Ee][Xx][Ee]\\1$",
+                    "pattern_msg": "$option.LaunchGamePCLauncherExe.LauncherExe.pattern_msg"
+                }
+            ]
+        }
+    }
+}
