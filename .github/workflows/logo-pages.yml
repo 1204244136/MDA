@@ -2,8 +2,12 @@ name: logo-pages
 
 on:
   schedule:
-    # 每天北京时间 (UTC+8) 00:05 检查并按节日规则表更新 GitHub Pages Logo
-    - cron: "5 16 * * *"
+    # 每天分四个时段检查并按节日规则表更新 GitHub Pages Logo（避开整点高峰，sha256 未变更自动跳过部署）
+    # 北京时间 (UTC+8) 00:17 / 06:23 / 12:37 / 18:43
+    - cron: "17 16 * * *"
+    - cron: "23 22 * * *"
+    - cron: "37 4 * * *"
+    - cron: "43 10 * * *"
   push:
     branches:
       - main
