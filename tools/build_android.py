@@ -11,9 +11,11 @@ import sys
 from pathlib import Path
 
 if __package__:
+    from .configure import configure_ocr_model, verify_ocr_model
     from .generate_zh_tw import generate_zh_tw
     from .render_logo import render_logo_png, resolve_env_mode, resolve_env_theme
 else:
+    from configure import configure_ocr_model, verify_ocr_model
     from generate_zh_tw import generate_zh_tw
     from render_logo import render_logo_png, resolve_env_mode, resolve_env_theme
 
@@ -163,6 +165,7 @@ def prepare_assets(version: str, release: bool) -> Path:
     避免联调包把用户带到正式渠道。
     """
     source = ROOT / "assets"
+    configure_ocr_model(source)
     target = BUILD / "assets"
     if target.exists():
         shutil.rmtree(target)
@@ -174,8 +177,7 @@ def prepare_assets(version: str, release: bool) -> Path:
         theme=resolve_env_theme(),
         mode=resolve_env_mode("release"),
     )
-    if not (target / "resource/model/ocr/rec.onnx").is_file():
-        raise RuntimeError("缺少 OCR 模型，请先运行 tools/configure.py")
+    verify_ocr_model(target / "resource/model/ocr")
     for name in ("README.md", "LICENSE"):
         shutil.copy2(ROOT / name, target / name)
 

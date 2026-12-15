@@ -1,6 +1,7 @@
 """防止 Android 测试包/正式包意外进入 dev、版本倒退、签名漂移或混入旧 Agent。"""
 
 import base64
+import hashlib
 import io
 import json
 import sys
@@ -13,6 +14,12 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import android_ci as ci
 import build_android as builder
+import configure
+
+OCR_FILES = {"det.onnx": b"det", "rec.onnx": b"rec", "keys.txt": b"keys"}
+OCR_HASHES = {
+    name: hashlib.sha256(data).hexdigest() for name, data in OCR_FILES.items()
+}
 
 
 class AndroidCITest(unittest.TestCase):
@@ -151,7 +158,7 @@ class AndroidCITest(unittest.TestCase):
         version="2.5.0-ci.1",
         enabled="1",
         probe=False,
-        ocr=True,
+        ocr=None,
         update=False,
     ):
         pi = io.BytesIO()
@@ -163,8 +170,9 @@ class AndroidCITest(unittest.TestCase):
             )
         with zipfile.ZipFile(pi, "w") as archive:
             archive.writestr("interface.json", json.dumps(interface))
-            if ocr:
-                archive.writestr("resource/model/ocr/rec.onnx", b"fixture")
+            models = OCR_FILES if ocr is None else ocr
+            for name, data in models.items():
+                archive.writestr(f"resource/model/ocr/{name}", data)
         with zipfile.ZipFile(path, "w") as archive:
             for lib in [
                 "libgo-service.so",
@@ -181,7 +189,8 @@ class AndroidCITest(unittest.TestCase):
             )
             archive.writestr("assets/pi.zip", pi.getvalue())
 
-    def test_apk_rejects_old_agent_wrong_pi_missing_ocr_and_diagnostic_mode(self):
+    @patch.object(configure, "OCR_SHA256", OCR_HASHES)
+    def test_apk_rejects_old_agent_wrong_pi_invalid_ocr_and_diagnostic_mode(self):
         info = "GOOS=android GOARCH=arm64"
         with tempfile.TemporaryDirectory() as directory:
             apk = Path(directory) / "test.apk"
@@ -201,23 +210,29 @@ class AndroidCITest(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, "Agent"),
             ):
                 ci.inspect_contents(apk, "2.5.0-ci.1", agent, False)
-            for changes in [
-                {"version": "old"},
-                {"ocr": False},
-                {"probe": True},
-                {"enabled": "0"},
+            for changes, error in [
+                ({"version": "old"}, "PI 版本"),
+                ({"ocr": {}}, "OCR"),
+                ({"ocr": {"rec.onnx": b"rec"}}, "OCR"),
+                ({"ocr": {**OCR_FILES, "det.onnx": b"v5"}}, "OCR"),
+                ({"ocr": {**OCR_FILES, "rec.onnx": b"v5"}}, "OCR"),
+                ({"ocr": {**OCR_FILES, "keys.txt": b"v5"}}, "OCR"),
+                ({"probe": True}, "会员"),
+                ({"enabled": "0"}, "会员"),
             ]:
                 self.make_apk(apk, **changes)
                 with (
+                    self.subTest(changes=changes),
                     patch.object(
                         ci.subprocess,
                         "check_output",
                         side_effect=["same", "same", info],
                     ),
-                    self.assertRaises(ValueError),
+                    self.assertRaisesRegex(ValueError, error),
                 ):
                     ci.inspect_contents(apk, "2.5.0-ci.1", agent, False)
 
+    @patch.object(configure, "OCR_SHA256", OCR_HASHES)
     def test_release_apk_requires_update_sources(self):
         info = "GOOS=android GOARCH=arm64"
         with tempfile.TemporaryDirectory() as directory:

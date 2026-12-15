@@ -197,8 +197,8 @@ func (p *affixOfflineProbe) checkAffixSafety(ctx *maa.Context, arg *maa.CustomRe
 		t.Error("unfiltered split percentage or partial-name percentage was accepted")
 	}
 	override(map[string]any{resultDetected: map[string]any{"recognition": map[string]any{"param": map[string]any{"expected": []string{".*"}}}}})
-	// 名称相同但两条路径给出不同百分比时，也不能进入结果取舍。
-	override(map[string]any{resultSlot: map[string]any{"recognition": map[string]any{"param": map[string]any{"replace": [][]string{{"23.56", "24.00"}}}}}})
+	// 同一词条的两个读数分别落在第 11 和第 12 档时，不能进入结果取舍。
+	override(map[string]any{resultSlot: map[string]any{"recognition": map[string]any{"param": map[string]any{"replace": [][]string{{`23\.56`, "24.96"}}}}}})
 	if _, _, _, known := recognizeChangedEffects(ctx, img, partScan{}, false); known {
 		t.Error("conflicting result percentages were accepted")
 	}

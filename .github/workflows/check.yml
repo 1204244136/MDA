@@ -73,6 +73,9 @@ jobs:
       - name: Setup uv
         uses: astral-sh/setup-uv@v9.0.0
 
+      - name: Test OCR model setup and upgrades
+        run: python -m unittest discover -s tools/verify -p 'test_configure_ocr.py'
+
       - name: Test event template preparation
         run: uv run --frozen --only-group schema --with opencv-python python .agents/skills/mda-event-update/scripts/test_prepare_templates.py
 

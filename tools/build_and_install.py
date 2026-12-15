@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from cli_support import Console, init_localization
+from configure import OCR_MODEL, configure_ocr_model, verify_ocr_model
 
 if __package__:
     from .render_logo import render_logo_png, resolve_env_mode, resolve_env_theme
@@ -295,29 +296,6 @@ def build_go_agent(
     return True
 
 
-def configure_ocr_model() -> bool:
-    """Configure OCR model by copying from MaaCommonAssets.
-    TODO: MaaEnd uses a git submodule for assets/resource/model instead of this.
-    """
-    assets_dir = PROJECT_BASE / "assets"
-    assets_ocr_dir = assets_dir / "MaaCommonAssets" / "OCR"
-    if not assets_ocr_dir.exists():
-        print(Console.warn(t("wrn_ocr_assets_not_found", path=assets_ocr_dir)))
-        return True  # Non-fatal
-
-    ocr_dir = assets_dir / "resource" / "model" / "ocr"
-    if not ocr_dir.exists():
-        shutil.copytree(
-            assets_dir / "MaaCommonAssets" / "OCR" / "ppocr_v5" / "zh_cn",
-            ocr_dir,
-            dirs_exist_ok=True,
-        )
-        print(Console.ok(t("inf_ocr_model_configured")))
-    else:
-        print(Console.ok(t("inf_ocr_model_exists")))
-    return True
-
-
 def main() -> None:
     init_local()
 
@@ -343,11 +321,12 @@ def main() -> None:
     link_or_copy_file = copy_file if use_copy else create_file_link
 
     # 1. 配置 OCR 模型
-    #    TODO: MaaEnd uses a git submodule instead; remove this once model is a submodule.
     print(Console.step(t("step_configure_ocr")))
-    if not configure_ocr_model():
-        print(f"  {Console.err(t('error'))} {t('configure_ocr_failed')}")
-        sys.exit(1)
+    try:
+        configure_ocr_model(assets_dir)
+    except (OSError, ValueError) as exc:
+        sys.exit(f"  {Console.err(t('error'))} {t('configure_ocr_failed')}: {exc}")
+    print(Console.ok(t("inf_ocr_model_configured", model=OCR_MODEL)))
 
     # 2. 链接/复制 assets 目录内容
     print(Console.step(t("step_process_assets")))
@@ -365,6 +344,7 @@ def main() -> None:
             if link_or_copy_file(item, dst):
                 print(f"  {Console.ok('->')} {dst}")
 
+    verify_ocr_model(install_dir / "resource/model/ocr")
     try:
         logo_out = render_logo_png(
             install_dir / "locales" / "MDA-Tiny.png",

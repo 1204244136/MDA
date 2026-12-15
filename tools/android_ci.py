@@ -16,8 +16,14 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-import build_android as builder
-from android_shell import SHELL_REVISION
+if __package__:
+    from . import build_android as builder
+    from .android_shell import SHELL_REVISION
+    from .configure import verify_ocr_archive
+else:
+    import build_android as builder
+    from android_shell import SHELL_REVISION
+    from configure import verify_ocr_archive
 
 ROOT = builder.ROOT
 DIST = ROOT / "Android/build/ci"
@@ -276,8 +282,7 @@ def inspect_contents(apk: Path, version: str, agent: Path, release: bool) -> dic
                     raise ValueError("正式资源缺少桌面镜像源或 GitHub 更新源")
             elif "mirrorchyan_rid" in interface or "github" in interface:
                 raise ValueError("测试资源不应携带自动更新源")
-            if "resource/model/ocr/rec.onnx" not in pi.namelist():
-                raise ValueError("APK 缺少 OCR 模型")
+            verify_ocr_archive(pi)
         runtime = json.loads(archive.read("assets/agent/agent-runtime.json"))
         # descriptor 由固定外壳生成；不依赖条目嵌套形式，只检查开关实际入包。
         text = json.dumps(runtime)
