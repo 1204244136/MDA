@@ -329,7 +329,8 @@
                                 "param": {
                                     "template": [
                                         "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory1Stage.png",
-                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory2StageNormal.png"
+                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory2StageNormal.png",
+                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory2StageHard.png"
                                     ]
                                 }
                             }
@@ -339,7 +340,8 @@
                                 "param": {
                                     "template": [
                                         "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory1StageRepeatable.png",
-                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory2StageNormalRepeatable.png"
+                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory2StageNormalRepeatable.png",
+                                        "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory2StageHardRepeatable.png"
                                     ]
                                 }
                             }
