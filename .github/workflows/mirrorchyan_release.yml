@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   mirrorchyan:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     if: ${{ github.repository_owner == '1204244136' }}
     strategy:
       fail-fast: false
@@ -24,12 +24,33 @@ jobs:
         os: [win, macos, linux]
         arch: [aarch64, x86_64]
     steps:
+      # Release 允许缺少可选桌面包，避免上传不存在的文件并触发失败通知。
+      - name: Check optional desktop package
+        id: package
+        if: ${{ matrix.os != 'win' || matrix.arch != 'x86_64' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          PLATFORM: ${{ matrix.os }}-${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$TAG" ]]; then
+            # 与上传 action 一致，未指定标签时取最新的非草稿版本（含预发布）。
+            TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq 'map(select(.draft == false))[0].tag_name')
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          fi
+          assets=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          if ! grep -Fxq "MDA-$PLATFORM-$TAG.zip" <<< "$assets"; then
+            echo "::notice::$TAG 未发布 $PLATFORM 安装包，跳过同步"
+            echo "missing=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: MirrorChyan/uploading-action@v1
+        if: ${{ steps.package.outputs.missing != 'true' }}
         with:
           filetype: latest-release
           filename: ${{ format('MDA-{0}-{1}-*', matrix.os, matrix.arch) }}
           mirrorchyan_rid: MDA
-          tag: ${{ inputs.tag }}
+          tag: ${{ inputs.tag || steps.package.outputs.tag }}
 
           os: ${{ matrix.os }}
           arch: ${{ matrix.arch }}

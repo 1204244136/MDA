@@ -116,9 +116,12 @@ jobs:
       matrix:
         os: [ win, macos, linux ]
         arch: [ x86_64, aarch64 ]
+        exclude:
+          - os: win
+            arch: x86_64
       fail-fast: false
 
-    steps:
+    steps: &install_steps
       - uses: actions/checkout@v5
         with:
           submodules: true
@@ -260,7 +263,20 @@ jobs:
         with:
           name: MDA-${{ matrix.os }}-${{ matrix.arch }}-${{ needs.meta.outputs.tag }}
           path: "install"
+          if-no-files-found: error
           retention-days: 1
+
+  # 单独判断 Windows x86_64 是否成功，与其他平台复用同一套构建步骤。
+  install_win_x86_64:
+    name: install (${{ matrix.os }}, ${{ matrix.arch }})
+    if: ${{ needs.meta.outputs.skip_desktop != 'true' }}
+    needs: meta
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        os: [ win ]
+        arch: [ x86_64 ]
+    steps: *install_steps
 
   changelog:
     name: Generate changelog
@@ -306,8 +322,13 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
   release:
-    if: ${{ needs.meta.outputs.is_release == 'true' }}
-    needs: [ meta, install, changelog, android ]
+    # 等其他桌面包构建结束，但其失败或排队超时不阻止发版。
+    needs: [ meta, install_win_x86_64, install, changelog, android ]
+    if: >-
+      ${{ !cancelled() &&
+          needs.meta.result == 'success' && needs.meta.outputs.is_release == 'true' &&
+          needs.install_win_x86_64.result == 'success' &&
+          needs.changelog.result == 'success' && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v7
@@ -318,9 +339,16 @@ jobs:
 
       - name: Prepare release assets
         shell: bash
+        env:
+          TAG: ${{ needs.meta.outputs.tag }}
         run: |
           set -euo pipefail
           cd assets
+          # 重跑时先前成功的构建产物可能已过期。
+          if [[ ! -f "MDA-win-x86_64-$TAG/interface.json" ]]; then
+            echo "::error::缺少 Windows x86_64 安装包，请重新构建该平台"
+            exit 1
+          fi
           # Android APK 直接作为 Release 资产，不再压缩；构建信息留在 Actions artifact。
           for dir in MDA-android-arm64-v8a-*; do
             [ -d "$dir" ] || continue
