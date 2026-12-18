@@ -275,10 +275,44 @@
             }
         },
         "next": [
+            "[JumpBack]ArenaInfoUpdateFlow", // 通知遮罩下仍能识别竞技场入口
             "ArenaEnterRookieArena",
             "ArenaEnterSpecialArena",
             "ArenaEnterChampionArena",
             "CommonEndTask"
+        ]
+    },
+    "ArenaInfoUpdatedVisible": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    578,
+                    306,
+                    124,
+                    18
+                ],
+                "expected": [
+                    "竞技场资讯已更新"
+                ],
+                "only_rec": true // 单独读取通知首行，避免和战斗页面文字合批
+            }
+        }
+    },
+    "ArenaInfoUpdateFlow": {
+        "desc": "资讯更新后重新进场",
+        "max_hit": 1,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CommonConfirmAction",
+                    "ArenaInfoUpdatedVisible"
+                ]
+            }
+        },
+        "next": [
+            "SceneEnterArena"
         ]
     },
     "ArenaClickFreeBattle": {
@@ -302,6 +336,7 @@
         },
         "post_wait_freezes": 500, //再低会出现双击从而跳过流程
         "next": [
+            "ArenaInfoUpdateFlow",
             "ArenaFreeBattleFlow",
             "ArenaClickFreeBattle"
         ]
@@ -335,6 +370,7 @@
         },
         "timeout": 60000,
         "next": [
+            "ArenaInfoUpdateFlow", // 重返首页后交回上层分派，不再等待已中断的战斗
             "BattleEntered",
             "[JumpBack]CommonPurchaseGemBlocked",
             "[JumpBack]RookieArenaClickQuickBattleToggle",

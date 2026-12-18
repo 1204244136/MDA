@@ -3,6 +3,7 @@
         "desc": "纯导航，不执行竞技场任务", // 命中首页哨兵即返回调用方；误入新人/特殊/冠军子页由 __SceneArkEscapeSubPage 拉回
         "timeout": 10000,
         "next": [
+            "[JumpBack]__SceneArkConfirmArenaUpdate", // 通知遮罩下仍能读到竞技场首页文字
             "ArenaMainPageEntered",
             "__SceneArkClickArena",
             "[JumpBack]__SceneArkEscapeSubPage",
@@ -31,7 +32,7 @@
         ]
     },
     "__SceneArkClickArena": {
-        "desc": "点击竞技场入口", // 已确认方舟页才调用；点击后只等待目标页面，不做额外处理
+        "desc": "点击竞技场入口",
         "max_hit": 3,
         "recognition": {
             "type": "And",
@@ -48,8 +49,27 @@
         "post_wait_freezes": 1000,
         "timeout": 10000,
         "next": [
+            "[JumpBack]__SceneArkConfirmArenaUpdate",
             "ArenaMainPageEntered",
             "__SceneArkClickArena"
+        ]
+    },
+    "__SceneArkConfirmArenaUpdate": {
+        "desc": "竞技场资讯更新通知",
+        "max_hit": 1,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "ArenaInfoUpdateFlow" // 只复用通知识别，取确认按钮的框
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "next": [
+            "__ScenePrivateClickArk" // 确认后会回大厅，等方舟入口出现再重新进场
         ]
     },
     "__SceneArkRecoverForArena": {

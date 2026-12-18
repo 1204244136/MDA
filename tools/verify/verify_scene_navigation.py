@@ -193,7 +193,7 @@ class NavigationRun:
             return True
         pages = {
             "CommonArkEntered": {"ark", "arena_reward_info"},
-            "__CommonArkTitleTight": {"ark", "arena_reward_info"},
+            "__CommonArkTitleTight": {"ark", "arena_reward_info", "ark_before_update"},
             "__CommonArkTitleWide": {"ark", "arena_reward_info"},
             "CommonArkCornerVisible": {"arena", "interception", "simulation", "tower"},
             "CommonArkVisible": {"hall", "hall_dimmed"},
@@ -202,21 +202,26 @@ class NavigationRun:
             "CommonFreeStateVisible": {"hall", "hall_dimmed"},
             "CommonEnterOutpost": {"hall"},
             "OutpostMainPageEntered": {"outpost"},
-            "ArkEnterArena": {"ark"},
+            "ArkEnterArena": {"ark", "ark_before_update"},
             "ArkEnterInterception": {"ark"},
             "SimulationRoomEnterMain": {"ark"},
             "ArkEnterTribeTower": {"ark"},
             "RookieArenaVisible": {"arena"},
             "SpecialArenaVisible": {"arena"},
-            "ChampionArenaVisible": {"arena"},
+            "ChampionArenaVisible": {"arena", "arena_updated"},  # 通知遮罩下仍能读到首页文字
             # Arena sub pages are a distinct state: the top-left title is the
             # arena name, and only the back button can return to the hub.
-            "RookieArenaMainPageEntered": {"arena_sub"},
-            "SpecialArenaMainPageEntered": {"arena_sub"},
+            "RookieArenaMainPageEntered": {"arena_sub", "arena_opponents"},
+            "SpecialArenaMainPageEntered": {"arena_sub", "arena_opponents"},
             "ChampionArenaMainPageEntered": {"arena_sub"},
+            "ArenaClickFreeBattle": {"arena_opponents"},
+            "ArenaFreeBattleVisible": {"arena_battle"},
+            "BattleMainVisible": {"arena_battle"},
+            "BattleAvailable": {"arena_battle"},
+            "ArenaInfoUpdatedVisible": {"arena_updated"},
             # 各子页左下角都有返回键：竞技场子页退回竞技场首页，其他方舟子页直接退回方舟；
             # 竞技场首页自己也有返回到方舟（顶栏只写「竞技场」，只能由 ArenaMainPageEntered 认出来）。
-            "CommonGoBack": {"arena", "arena_sub", "interception", "simulation", "tower"},
+            "CommonGoBack": {"arena", "arena_sub", "arena_opponents", "interception", "simulation", "tower"},
             "InterceptionMainPageEntered": {"interception"},
             "SimulationRoomMainPageEntered": {"simulation"},
             "TribeTowerSelectPageEntered": {"tower"},
@@ -225,7 +230,7 @@ class NavigationRun:
             "CommonClickFreeState": {"hall"},
             "CommonNoticeVisible": {"hall_notice"},
             "CommonClosePage": {"hall_notice", "arena_reward_info", "hall_dimmed"},
-            "CommonConfirmAction": {"arena_reward_info"},
+            "CommonConfirmAction": {"arena_reward_info", "arena_updated"},
             "CommonConfirmReward": {"arena_reward_popup", "hall_reward"},
             "ArenaSpecialRewardInfoVisible": {"arena_reward_info"},
             "ArenaSpecialRewardResultVisible": {"arena_reward_popup"},
@@ -282,7 +287,11 @@ class NavigationRun:
                 "CommonClickFreeState": "hall_notice", "CommonClosePage": "hall",
                 "CommonClickArk": "ark",
                 "__ScenePrivateClickArk": "ark",
-                "__ScenePrivateClickOutpost": "outpost", "__SceneArkClickArena": "arena",
+                "__ScenePrivateClickOutpost": "outpost",
+                "__SceneArkClickArena": "arena_updated" if self.page == "ark_before_update" else "arena",
+                "ArenaClickFreeBattle": "arena_battle", "ArenaConfirmFreeBattle": "arena_updated",
+                "RookieArenaReturnToHub": "arena", "SpecialArenaReturnToHub": "arena",
+                "__SceneArkConfirmArenaUpdate": "hall",
                 "__SceneArkClickInterception": "interception",
                 "__SceneArkClickSimulationRoom": "simulation", "__SceneArkClickTribeTower": "tower",
                 "__ScenePrivateClickShop": "shop", "__ScenePrivateClickFriend": "friend",
@@ -435,6 +444,23 @@ def check_behaviors(run):
     count += 1
     print("[PASS] 未知页面经大厅和方舟恢复目标")
 
+    # 进入导航时或点击入口后遇到通知，遮罩下的首页文字都不能提前结束导航。
+    from_hall = ["__ScenePrivateClickArk", "__SceneArkClickArena"]
+    after_update = ["__SceneArkConfirmArenaUpdate"] + from_hall
+    for page, prefix in (("arena_updated", []), ("ark_before_update", ["__SceneArkClickArena"])):
+        assert run.run("SceneEnterArena", page) == SUCCEEDED, run.completed
+        assert run.page == "arena" and run.actions == prefix + after_update, (page, run.actions)
+        assert run.completed[-1] == "ArenaMainPageEntered" and "ArenaCornerFlow" not in run.completed
+        count += 1
+    for single in ("CommonConfirmAction", "ArenaInfoUpdatedVisible"):
+        assert run.run("SceneEnterArena", "arena", visible={single}) == SUCCEEDED, run.completed
+        assert not run.actions, (single, run.actions)
+        count += 1
+    assert run.run("SceneEnterArena", "arena_updated", frozen=True) == FAILED, run.completed
+    assert run.actions == ["__SceneArkConfirmArenaUpdate"], run.actions
+    count += 1
+    print("[PASS] 竞技场导航优先处理更新通知，确认后画面不变时不再点击")
+
     # 误入新人/特殊/冠军竞技场子页时，只能用左下角返回键退回首页；缺了这条
     # 逃生路径，子页上所有首页识别必然失败，整条任务会等到导航超时才判失败。
     assert run.run("SceneEnterArena", "arena_sub") == SUCCEEDED, (run.completed, run.actions)
@@ -552,6 +578,36 @@ def check_behaviors(run):
                            "ArenaDismissSpecialReward", "CommonConfirmAction"], run.actions
     count += 1
     print("[PASS] 领奖后百分比仍可见；专属确认只借用识别，不占用公共确认动作预算")
+
+    # 两种对手列表均能看到返回键，仍应优先发起免费战斗。通知处理完后只回首页分派一次。
+    battle = ["ArenaClickFreeBattle", "ArenaConfirmFreeBattle"]
+    for arena in ("RookieArena", "SpecialArena"):
+        flow, back = arena + "CornerFlow", arena + "ReturnToHub"
+        assert run.run(flow, "arena_opponents", extra=disabled, visible={"RookieArenaRedDotVisible"}) == SUCCEEDED
+        assert run.actions == battle + after_update, run.actions
+        assert run.page == "arena" and run.completed.count("ArenaCornerFlow") == 1, run.completed
+        assert run.run(flow, "arena_sub") == SUCCEEDED and run.actions == [back], run.actions
+        assert run.page == "arena" and "ArenaCornerFlow" in run.completed, run.completed
+        assert run.run(flow, "arena_sub", frozen=True) == FAILED, run.completed
+        assert run.actions == [back] and run.failed_nodes == [back], (run.actions, run.failed_nodes)
+        count += 3
+
+        # 模拟已进入分派循环后画面变化；其他竞技场子页仍有自己的标题和返回键。
+        resumed = {flow: {"recognition": {"type": "DirectHit"}}}
+        for page in ("arena_sub", "ark", "hall"):
+            assert run.run(flow, page, extra=resumed, missing={arena + "MainPageEntered"},
+                           visible={"CommonGoBack"}) == FAILED, (flow, page, run.completed)
+            assert not run.actions and "SceneEnterArena" not in run.completed, (page, run.actions)
+            count += 1
+        assert run.run(flow, "arena_updated", extra=resumed, visible={"CommonGoBack"}) == SUCCEEDED, run.completed
+        assert run.actions == after_update and run.page == "arena", run.actions
+        count += 1
+    print("[PASS] 新人和特殊竞技场优先免费战斗，仅在对应子页返回一次，通知交给场景导航")
+
+    assert run.run("SpecialArenaCornerFlow", "arena_opponents", missing={"ArenaInfoUpdatedVisible"}) == FAILED
+    assert run.actions == battle and run.failed_nodes == ["ArenaFreeBattleFlow"], (run.actions, run.failed_nodes)
+    count += 1
+    print("[PASS] 免费战斗等待期间只有确认按钮时不点击")
 
     advise_disabled = option_overrides("Advise.json", NikkeAdvise="No")
     for page in ("nikke", "advise"):

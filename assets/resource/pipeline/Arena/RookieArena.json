@@ -47,9 +47,29 @@
             }
         },
         "next": [
+            "[JumpBack]ArenaInfoUpdateFlow",
             "[JumpBack]ArenaClickFreeBattle",
             "ArenaCornerFlow",
-            "[JumpBack]CommonGoBack"
+            "RookieArenaReturnToHub"
+        ]
+    },
+    "RookieArenaReturnToHub": {
+        "desc": "新人竞技场返回首页",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CommonGoBack",
+                    "RookieArenaMainPageEntered" // 返回键在其他层级也可见，须核对当前子页
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "next": [
+            "[JumpBack]ArenaInfoUpdateFlow",
+            "ArenaCornerFlow" // 等首页出现，转场期间不再点返回
         ]
     },
     "RookieArenaClickQuickBattleToggle": {
