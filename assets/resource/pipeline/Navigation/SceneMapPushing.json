@@ -1,0 +1,56 @@
+{
+    "SceneEnterMapPushing": {
+        "desc": "前往主线野外地图",
+        "timeout": 10000,
+        "next": [
+            "MapPushingPageEntered",
+            "__ScenePrivateClickMapPushing",
+            "[JumpBack]__ScenePrivateRecoverHall"
+        ]
+    },
+    "__ScenePrivateSortieVisible": {
+        "desc": "大厅作战出击入口",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    866,
+                    540,
+                    106,
+                    35
+                ],
+                "expected": [
+                    "作战出击"
+                ]
+            }
+        }
+    },
+    "__ScenePrivateClickMapPushing": {
+        "max_hit": 3,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__ScenePrivateSortieVisible",
+                    "CommonArkVisible"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    24,
+                    8,
+                    -48,
+                    -16
+                ] // 将点击范围收窄到文字中部，避开下方活动横幅
+            }
+        },
+        "timeout": 30000,
+        "next": [
+            "MapPushingPageEntered",
+            "__ScenePrivateClickMapPushing"
+        ]
+    }
+}

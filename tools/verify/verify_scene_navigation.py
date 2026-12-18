@@ -225,7 +225,7 @@ class NavigationRun:
             "InterceptionMainPageEntered": {"interception"},
             "SimulationRoomMainPageEntered": {"simulation"},
             "TribeTowerSelectPageEntered": {"tower"},
-            "CommonClickHomeButton": {"unknown", "outpost", "arena", "interception", "simulation", "tower", "shop"},
+            "CommonClickHomeButton": {"unknown", "outpost", "ark", "arena", "interception", "simulation", "tower", "shop"},
             "CommonClickHall": {"unknown", "outpost", "arena", "interception", "simulation", "tower"},
             "CommonClickFreeState": {"hall"},
             "CommonNoticeVisible": {"hall_notice"},
@@ -240,6 +240,8 @@ class NavigationRun:
             "HallEnterCashShop": {"hall", "hall_dimmed"},
             "FriendManagementOnFriendPage": {"friend"},
             "FriendManagementClickFriendEntry": {"hall"},
+            "__ScenePrivateSortieVisible": {"hall"},
+            "MapPushingPageEntered": {"field"},
             "AdviseMainPageEntered": {"advise"},
             "AdviseNikkeMainPageEntered": {"nikke"},
             "AdviseClickAdvisePage": {"nikke"},
@@ -295,6 +297,7 @@ class NavigationRun:
                 "__SceneArkClickInterception": "interception",
                 "__SceneArkClickSimulationRoom": "simulation", "__SceneArkClickTribeTower": "tower",
                 "__ScenePrivateClickShop": "shop", "__ScenePrivateClickFriend": "friend",
+                "__ScenePrivateClickMapPushing": "field",
                 "AdviseClickAdvisePage": "advise",
             }
             if node == "CommonGoBack":
@@ -344,7 +347,7 @@ class NavigationRun:
             elif node == "CommonClickBlank":
                 pass  # Existing interception entry popup dismissal.
             elif node in {"ArenaMain", "OutpostMain", "InterceptionMain", "SimulationRoomMain", "TribeTowerMain",
-                          "AdviseMain", "CashShopMain", "AccountNurturingMain", "RedDotClearMain"}:
+                          "AdviseMain", "CashShopMain", "AccountNurturingMain", "RedDotClearMain", "MapPushingFlow"}:
                 pass  # RuntimeQuotaCheck boundary.
             else:
                 return self.unexpected(f"unexpected business action: {node}")
@@ -420,12 +423,13 @@ def check_behaviors(run):
                         ("SceneEnterOutpost", "outpost"), ("SceneEnterArena", "arena"),
                         ("SceneEnterInterception", "interception"),
                         ("SceneEnterSimulationRoom", "simulation"), ("SceneEnterTribeTower", "tower"),
-                        ("SceneEnterShop", "shop"), ("SceneEnterFriend", "friend")):
+                        ("SceneEnterShop", "shop"), ("SceneEnterFriend", "friend"),
+                        ("SceneEnterMapPushing", "field")):
         assert run.run(entry, page) == SUCCEEDED, (entry, run.completed)
         assert not run.actions, (entry, run.actions)
         assert run.page == page
         count += 1
-    print("[PASS] 9个纯导航入口已在目标页时不点击、不执行业务")
+    print(f"[PASS] {count}个纯导航入口已在目标页时不点击、不执行业务")
 
     for entry, parent, target in (("SceneEnterOutpost", "hall", "outpost"),
                                    ("SceneEnterArena", "ark", "arena"),
@@ -433,11 +437,24 @@ def check_behaviors(run):
                                    ("SceneEnterSimulationRoom", "ark", "simulation"),
                                    ("SceneEnterTribeTower", "ark", "tower"),
                                    ("SceneEnterShop", "hall", "shop"),
-                                   ("SceneEnterFriend", "hall", "friend")):
+                                   ("SceneEnterFriend", "hall", "friend"),
+                                   ("SceneEnterMapPushing", "hall", "field")):
         assert run.run(entry, parent) == SUCCEEDED, (entry, run.completed, run.actions)
         assert run.page == target and len(run.actions) == 1, (entry, run.actions)
         count += 1
     print("[PASS] 父页进入只导航，And引用没有执行原Enter业务后续")
+
+    assert run.run("SceneEnterMapPushing", "hall", missing={"__ScenePrivateSortieVisible"}) == FAILED
+    assert not run.actions and "__ScenePrivateRecoverHall" not in run.completed, run.completed
+    count += 1
+    assert run.run("SceneEnterMapPushing", "hall", missing={"MapPushingPageEntered"}) == FAILED
+    assert run.actions == ["__ScenePrivateClickMapPushing"] and run.page == "field", run.actions
+    count += 1
+    assert run.run("SceneEnterMapPushing", "unknown", visible={"__ScenePrivateSortieVisible"}) == SUCCEEDED
+    assert run.completed.index("__ScenePrivateRecoverHall") < run.completed.index("__ScenePrivateClickMapPushing")
+    assert run.page == "field", run.completed
+    count += 1
+    print("[PASS] 只在大厅点击作战出击，入口缺失时不点击，未确认野外时不放行")
 
     assert run.run("SceneEnterArena", "unknown") == SUCCEEDED, (run.completed, run.actions)
     assert run.page == "arena"
@@ -494,6 +511,7 @@ def check_behaviors(run):
     for entry, parent, click, limit in (
         ("SceneEnterArk", "hall", "__ScenePrivateClickArk", 3),
         ("SceneEnterOutpost", "hall", "__ScenePrivateClickOutpost", 6),
+        ("SceneEnterMapPushing", "hall", "__ScenePrivateClickMapPushing", 3),
         ("SceneEnterArena", "ark", "__SceneArkClickArena", 3),
         ("SceneEnterInterception", "ark", "__SceneArkClickInterception", 3),
         ("SceneEnterSimulationRoom", "ark", "__SceneArkClickSimulationRoom", 3),
@@ -506,7 +524,7 @@ def check_behaviors(run):
         else:
             assert run.actions == [click] * limit, (entry, run.actions)
         count += 1
-    print("[PASS] 画面不推进时入口点击有界：方舟/方舟模块3次，前哨基地6次，最终失败")
+    print("[PASS] 画面不推进时入口点击有界：作战出击、方舟及方舟模块3次，前哨基地6次，最终失败")
     print("[PASS] 拦截战入场点击无效时仅3次入口点击+3次空白点击，不耗尽公共预算")
 
     # Stop at business boundaries. The real Main and scene navigation are still
@@ -516,6 +534,23 @@ def check_behaviors(run):
     assert run.page == "interception" and "InterceptionBattleFlow" in run.completed
     count += 1
     print("[PASS] Main跨场景恢复后额度动作只执行一次")
+
+    map_probe = {"MapPushingTaskFlow": {"next": []}}
+    for page in ("field", "hall", "shop", "ark", "arena", "outpost", "unknown"):
+        assert run.run("MapPushingFlow", page, extra=map_probe) == SUCCEEDED, (page, run.completed)
+        assert run.page == "field" and run.completed[-1] == "MapPushingTaskFlow", run.completed
+        assert run.actions.count("MapPushingFlow") == 1, run.actions
+        assert run.actions.count("__ScenePrivateClickMapPushing") == int(page != "field"), run.actions
+        assert ("CommonReturnHall" in run.completed) == (page not in {"field", "hall"}), run.completed
+        count += 1
+    print("[PASS] 自动推图直接复用野外，其他页面按需经大厅进入，额度只检查一次")
+
+    # 模拟没有返回途径的页面，限制空白点击以便验证失败边界。
+    assert run.run("MapPushingFlow", "ark", missing={"CommonClickHomeButton", "CommonClickHall"},
+                   extra={**map_probe, "CommonClickBlank": {"max_hit": 1}}) == FAILED
+    assert "MapPushingTaskFlow" not in run.completed and "__ScenePrivateClickMapPushing" not in run.actions
+    count += 1
+    print("[PASS] 无法回大厅时不放行推图")
 
     claim_expected = run.nodes["ArenaSpecialRewardBadgeVisible"]["recognition"]["param"]["expected"]
     claim_pattern = re.compile("|".join(claim_expected))
@@ -848,7 +883,7 @@ def main():
     nodes = read_nodes(args.resource)
     required = {"SceneEnterHall", "SceneEnterArk", "SceneEnterOutpost", "SceneEnterArena",
                 "SceneEnterInterception", "SceneEnterSimulationRoom", "SceneEnterTribeTower",
-                "SceneEnterShop", "SceneEnterFriend"}
+                "SceneEnterShop", "SceneEnterFriend", "SceneEnterMapPushing"}
     assert not required - nodes.keys(), f"缺少场景入口：{sorted(required - nodes.keys())}"
     log_dir = Path(tempfile.mkdtemp(prefix="mda-scene-navigation-"))
     maa, cookie = load_api(args.dll, log_dir)

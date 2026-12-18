@@ -1,10 +1,28 @@
 {
     "MapPushingFlow": {
-        "desc": "推图流程", // 先清理战斗/剧情/大地图弹窗并优先处理可见目标，最后才展开收起的小地图，避免加载过渡帧抢跑误点
+        "desc": "自动推图入口",
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "RuntimeQuotaCheck"
+            }
+        },
+        "next": [
+            "MapPushingTaskFlow",
+            "[JumpBack]SceneEnterMapPushing"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": "$focus.MapPushingFlow.Action.Succeeded"
+        }
+    },
+    "MapPushingTaskFlow": {
+        "desc": "野外推图循环", // 先处理战斗、剧情、大地图弹窗和可见目标，再尝试展开小地图，避免加载过渡帧误点
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "MapPushingPageEntered"
+                ]
             }
         },
         "next": [
@@ -14,9 +32,24 @@
             "[JumpBack]MapPushingClickPlate",
             "[JumpBack]MapPushingClickMonster",
             "[JumpBack]MapPushingOpenMinimap"
-        ],
-        "focus": {
-            "Node.Action.Succeeded": "$focus.MapPushingFlow.Action.Succeeded"
+        ]
+    },
+    "MapPushingPageEntered": {
+        "desc": "主线野外地图",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    15,
+                    17,
+                    30,
+                    19
+                ],
+                "expected": [
+                    "野外"
+                ],
+                "only_rec": true // 标题字号小，单独识别以免合批漏字
+            }
         }
     },
     "MapPushingClickMonsterRaw": {
