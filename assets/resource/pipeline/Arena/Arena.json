@@ -374,7 +374,7 @@
             "BattleEntered",
             "[JumpBack]CommonPurchaseGemBlocked",
             "[JumpBack]RookieArenaClickQuickBattleToggle",
-            "[JumpBack]ArenaConfirmFreeBattle"
+            "ArenaConfirmFreeBattle" // 出击后只等结果，面板还在也不重复提交
         ]
     },
     "ArenaConfirmFreeBattle": {
@@ -392,6 +392,49 @@
         "action": {
             "type": "Click"
         },
-        "post_wait_freezes": 500
+        "post_wait_freezes": 500,
+        "timeout": 60000,
+        "next": [
+            "ArenaConfirmSystemError",
+            "ArenaInfoUpdateFlow",
+            "BattleEntered",
+            "[JumpBack]CommonPurchaseGemBlocked"
+        ]
+    },
+    "ArenaConfirmSystemError": {
+        "desc": "免费出击后的系统错误通知",
+        "max_hit": 1, // 只恢复一次，避免持续报错时反复进场
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CommonConfirmAction",
+                    "ArenaSystemErrorVisible"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "next": [
+            "SceneEnterArena" // 由导航判断当前页面，不假定已回大厅
+        ]
+    },
+    "ArenaSystemErrorVisible": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    578,
+                    313,
+                    124,
+                    22
+                ],
+                "expected": [
+                    "^系统错误[。.]?$"
+                ],
+                "only_rec": true
+            }
+        }
     }
 }

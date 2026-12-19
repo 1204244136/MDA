@@ -218,7 +218,9 @@ class NavigationRun:
             "ArenaFreeBattleVisible": {"arena_battle"},
             "BattleMainVisible": {"arena_battle"},
             "BattleAvailable": {"arena_battle"},
+            "BattleSettlementContinueVisible": {"arena_settled"},
             "ArenaInfoUpdatedVisible": {"arena_updated"},
+            "ArenaSystemErrorVisible": {"arena_error"},
             # 各子页左下角都有返回键：竞技场子页退回竞技场首页，其他方舟子页直接退回方舟；
             # 竞技场首页自己也有返回到方舟（顶栏只写「竞技场」，只能由 ArenaMainPageEntered 认出来）。
             "CommonGoBack": {"arena", "arena_sub", "arena_opponents", "interception", "simulation", "tower"},
@@ -230,7 +232,7 @@ class NavigationRun:
             "CommonClickFreeState": {"hall"},
             "CommonNoticeVisible": {"hall_notice"},
             "CommonClosePage": {"hall_notice", "arena_reward_info", "hall_dimmed"},
-            "CommonConfirmAction": {"arena_reward_info", "arena_updated"},
+            "CommonConfirmAction": {"arena_reward_info", "arena_updated", "arena_error"},
             "CommonConfirmReward": {"arena_reward_popup", "hall_reward"},
             "ArenaSpecialRewardInfoVisible": {"arena_reward_info"},
             "ArenaSpecialRewardResultVisible": {"arena_reward_popup"},
@@ -257,6 +259,8 @@ class NavigationRun:
         }
         if name == "ArenaSpecialRewardBadgeVisible":
             return self.page == "ark" and self.reward_progress >= 50
+        if name == "SpecialArenaRedDotVisible":
+            return self.page == "arena" and bool(self.arena_results)
         if name == "CashShopLoadingSpinnerVisible":
             if self.cashshop_retry_spinner_steps > 0:
                 self.cashshop_retry_spinner_steps -= 1
@@ -291,7 +295,9 @@ class NavigationRun:
                 "__ScenePrivateClickArk": "ark",
                 "__ScenePrivateClickOutpost": "outpost",
                 "__SceneArkClickArena": "arena_updated" if self.page == "ark_before_update" else "arena",
-                "ArenaClickFreeBattle": "arena_battle", "ArenaConfirmFreeBattle": "arena_updated",
+                "ArenaEnterSpecialArena": "arena_opponents", "ArenaClickFreeBattle": "arena_battle",
+                "ArenaConfirmSystemError": self.arena_error_to,
+                "BattleConfirmOperationComplete": "arena_opponents" if self.arena_results else "arena_sub",
                 "RookieArenaReturnToHub": "arena", "SpecialArenaReturnToHub": "arena",
                 "__SceneArkConfirmArenaUpdate": "hall",
                 "__SceneArkClickInterception": "interception",
@@ -304,6 +310,9 @@ class NavigationRun:
                 # 子页返回：竞技场子页退到竞技场首页，其他方舟子页直接退回方舟。
                 if not self.frozen:
                     self.page = "arena" if self.page == "arena_sub" else "ark"
+            elif node == "ArenaConfirmFreeBattle":
+                if not self.frozen:
+                    self.page = self.arena_results.pop(0)
             elif node == "ArenaCloseSpecialRewardInfo":
                 self.page = "ark"
             elif node in targets:
@@ -378,7 +387,7 @@ class NavigationRun:
             reward_progress=100, reward_open="info", reward_delay=0,
             cashshop_intercept=None, cashshop_loading_steps=0, cashshop_retry_to="cashshop",
             cashshop_retry_plans=None, cashshop_post_retry_delay_polls=0,
-            free_state_intercept=None):
+            free_state_intercept=None, arena_results=(), arena_error_to="arena_sub"):
         self.page, self.reward, self.missing = page, reward, set(missing)
         self.reward_progress, self.reward_open, self.reward_delay = reward_progress, reward_open, reward_delay
         self.cashshop_intercept = cashshop_intercept
@@ -388,6 +397,7 @@ class NavigationRun:
         self.cashshop_retry_spinner_steps = 0
         self.cashshop_post_retry_delay_polls = cashshop_post_retry_delay_polls
         self.free_state_intercept = free_state_intercept
+        self.arena_results, self.arena_error_to = list(arena_results), arena_error_to
         self.frozen, self.extra_visible = frozen, set(visible)
         self.completed.clear()
         self.actions.clear()
@@ -618,7 +628,8 @@ def check_behaviors(run):
     battle = ["ArenaClickFreeBattle", "ArenaConfirmFreeBattle"]
     for arena in ("RookieArena", "SpecialArena"):
         flow, back = arena + "CornerFlow", arena + "ReturnToHub"
-        assert run.run(flow, "arena_opponents", extra=disabled, visible={"RookieArenaRedDotVisible"}) == SUCCEEDED
+        assert run.run(flow, "arena_opponents", extra=disabled, visible={"RookieArenaRedDotVisible"},
+                       arena_results=["arena_updated"]) == SUCCEEDED
         assert run.actions == battle + after_update, run.actions
         assert run.page == "arena" and run.completed.count("ArenaCornerFlow") == 1, run.completed
         assert run.run(flow, "arena_sub") == SUCCEEDED and run.actions == [back], run.actions
@@ -639,10 +650,29 @@ def check_behaviors(run):
         count += 1
     print("[PASS] 新人和特殊竞技场优先免费战斗，仅在对应子页返回一次，通知交给场景导航")
 
-    assert run.run("SpecialArenaCornerFlow", "arena_opponents", missing={"ArenaInfoUpdatedVisible"}) == FAILED
-    assert run.actions == battle and run.failed_nodes == ["ArenaFreeBattleFlow"], (run.actions, run.failed_nodes)
+    for result, missing in (("arena_updated", "ArenaInfoUpdatedVisible"), ("arena_error", "ArenaSystemErrorVisible"),
+                            ("arena_error", "CommonConfirmAction")):
+        assert run.run("SpecialArenaCornerFlow", "arena_opponents", arena_results=[result], missing={missing}) == FAILED
+        assert run.actions == battle and run.failed_nodes == ["ArenaConfirmFreeBattle"], (run.actions, run.failed_nodes)
+        count += 1
+    assert run.run("ArenaFreeBattleFlow", "arena_battle", frozen=True) == FAILED
+    assert run.actions == ["ArenaConfirmFreeBattle"], run.actions
     count += 1
-    print("[PASS] 免费战斗等待期间只有确认按钮时不点击")
+    print("[PASS] 免费出击面板滞留时只提交一次，通知正文或确认按钮缺失时不点击")
+
+    for page, route in (("arena_sub", ["CommonGoBack"]), ("hall", from_hall), ("arena", [])):
+        assert run.run("SpecialArenaCornerFlow", "arena_opponents", arena_error_to=page,
+                       arena_results=["arena_error", "arena_settled", "arena_settled"]) == SUCCEEDED, run.completed
+        recovery = battle + ["ArenaConfirmSystemError"] + route + ["ArenaEnterSpecialArena"]
+        settled = battle + ["BattleConfirmOperationComplete"]
+        assert run.actions == recovery + settled * 2 + ["SpecialArenaReturnToHub"], run.actions
+        assert run.page == "arena" and run.completed.count("SceneEnterArena") == 1, run.completed
+        count += 1
+    assert run.run("SpecialArenaCornerFlow", "arena_opponents", arena_results=["arena_error", "arena_error"]) == FAILED
+    assert run.actions.count("ArenaConfirmSystemError") == 1 and run.actions.count("ArenaConfirmFreeBattle") == 2, run.actions
+    assert run.failed_nodes == ["ArenaConfirmFreeBattle"], run.failed_nodes
+    count += 1
+    print("[PASS] 系统错误按确认后的页面导航，恢复后可连续出击，重复报错只恢复一次")
 
     advise_disabled = option_overrides("Advise.json", NikkeAdvise="No")
     for page in ("nikke", "advise"):
