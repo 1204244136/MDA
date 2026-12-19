@@ -53,11 +53,9 @@
 
 ## 项目约定
 
-- 与用户对话、生成文件内容、生成 commit 信息时优先使用中文。
-- commit 后不要自动 push；由用户决定何时推送。
-- commit 信息应使用中文并遵守 Conventional Commits 风格。
-- commit scope 涉及具体任务时，使用任务本身的正式名称并保持原有大小写和连续拼写（例如 `SoloRaid`，不要写成 `solo-raid`）。
-- commit scope 涉及活动主题时，使用对应任务的正式名称 `LargeEvent` 或 `SmallEvent`，不要使用具体主题名（例如 `ProjectMatis`）。
+- 与用户对话、生成文件内容时优先使用中文。
+- 编写、检查或重写 commit 信息前必读[提交规范](docs/commit-spec.md)。中文 Conventional Commits 的标题、任务与活动 scope、正文字段、提交核验和对话收尾以该文件为准。
+- 只提交本任务的变更，保留其他任务的暂存和工作区内容。提交后不自动 push，由用户决定何时推送。
 - 本地化 JSON 的键序由 Prettier 及其排序插件统一维护。
 - 界面任务顺序由 `assets/interface.json` 的 `import` 顺序决定（客户端按 import 逐个追加任务再按 `group` 归桶，桶内不二次排序），调整任务显示顺序时改 `import`，不要改 `tasks/*.json` 的书写顺序。
 - 大活动和小活动的主题 i18n 显示名统一使用全大写；新增或调整主题时，同时检查 `LargeEventTheme` 和 `SmallEventTheme` 的往期主题是否保持一致。
@@ -110,7 +108,7 @@
 - **延迟出现的界面用 `wait_freezes` 桥接**：`next` 每轮把每个候选各识别一次（间隔 `rate_limit`，默认 1s；总预算为当前节点 `timeout`，默认 20s），全部未命中按节点失败处理；因此每个 `next` 都需要一个必然命中的终止节点（`CommonEndTask`）。但 `DirectHit` 终止节点会**抢跑**：弹框/结算晚出现一次就被兜底拦走。凡是「点击后过一会儿才出现」的界面，都在点击节点上挂 `post_wait_freezes`（`time` 是要静止多久，`rate_limit` 是采样间隔，建议 200ms 以捕捉过渡帧）。实测：点「使用」→ 弹框约 0.3s；点弹框「使用」→ REWARD 约 1.1s；只等 200ms 会在过渡静止帧上提前返回。`wait_freezes` 失败不阻断流程（框架忽略返回值）。
 - **页面遍历用 `[JumpBack]`**：照 `DailyRewards` 的形态——分发节点的 `next` 写 `[JumpBack]各页`，页入口节点 `max_hit: 1`，末尾 `CommonEndTask`。不要造「长链 + 指向下一分类的兜底」，也不要给每页加只做转发的包装节点；弹窗式流程（如领奖）放在产生它的节点 `next` 里，不在每页开头重复兜底。
 - **调试看命中序列，不看任务成功**：`Tasker.Task.Succeeded` 只代表流程跑完。核对 `recognize_list reco hit` / `PipelineTask node done` 判断分支与跳过；`debug/vision/*_<reco_id>.jpg` 是识别失败帧，与 `debug/maafw.log` 时间戳对齐即可量出「点击 → 画面变化」的延迟。
-- **方案整体作废时先回滚**：`git checkout` + `git rm` 回到干净起点再重写，别在旧结构上叠补丁；提交信息正文写实测数据与日志时间点作为证据（提交格式、scope、push 约定见「项目约定」）。
+- **方案整体作废时先回滚**：`git checkout` + `git rm` 回到干净起点再重写，别在旧结构上叠补丁；实测数据与日志时间点按[提交规范](docs/commit-spec.md#三正文)写入正文。
 - `npx maa-tools check` 偶发要 1~2 分钟，放后台跑；改动后必过 `prettier --check` 与 `npm run check:desc`。
 - **OCR 批量会并 ROI**：同一 `next` 列表里的 OCR 节点会被合并成一个 union ROI 跑一次再按节点切分。小字号文本（约 10px 级）在大 union 里容易漏检，结果也可能串到别的节点。计数类小字节点加 `only_rec: true`（源码里 `only_rec` 直接跳过批处理），或把大字号文本与小字数字拆到不同 `next` 列表；怀疑时用 `reco` 对比单 ROI 与 union ROI。
 - **瞬态提示不要挂 `wait_freezes`**：提示条类 UI 存在时间很短；在点击节点上挂 `post_wait_freezes` 会等到提示消失、画面重新稳定才返回，之后再去查就永远查不到。做法是点击节点不等待，点完立刻在 `next` 里查提示节点。
