@@ -4,6 +4,7 @@
         "timeout": 10000,
         "next": [
             "MapPushingPageEntered",
+            "[JumpBack]CommonClosePage",
             "__ScenePrivateClickMapPushing",
             "[JumpBack]__ScenePrivateRecoverHall"
         ]
