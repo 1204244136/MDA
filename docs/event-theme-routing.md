@@ -26,11 +26,15 @@ Hard 截图的命中框 `[596, 333, 24, 23]` 应用旧 Normal 偏移后为 `[516
 
 该偏移来自用户提供的 Hard 截图；离线识别与控制器回放只能验证路由、匹配、计算落点，真实点击后是否进入详情页仍须实机验收。Normal 保留原值，未从 Hard 截图反推 Normal 参数。
 
-### 大活动保持原有约定
+### 大活动扫荡和小游戏
 
-大活动的三个 base 模板节点和 `LargeEventMiniGame` 承载当前主题；所有具体主题完整覆盖模板，除 `CurrentEvent` 外的全部 case（含 `Other`）完整覆盖小游戏 `next`，无小游戏时接 `CommonEndTask`。
+每个具体主题都覆盖入口、普通关卡、共用扫荡三个模板节点，以及 `LargeEventEventStageQuickBattleFlow.next`。base 的模板和扫荡路由与当前具体主题一致。普通关卡未命中和战后返回列表时都走这条扫荡路由。
 
-`LargeEventEnterMission` 是通用红点识别；`LargeEventMissionClaimed` 的颜色特例仍只由相应主题覆盖。小活动本次路由调整不改这些行为。
+- 常规主题的扫荡路由为 `["LargeEventClickStoryStageRepeatable", "LargeEventGoBack"]`。共用节点只覆盖模板，不设置偏移。
+- 需要独立落点时，把相应模板从共用数组移到 `assets/resource/pipeline/Event/LargeEvent/Themes/{CaseName}.json` 的专属点击节点，排在共用节点之前。其余 Story 和难度仍用共用节点。两类点击都接回 `LargeEventEventStageBattlePage` / `LargeEventGoBack`。
+- A.C.P.U. Story 2 Hard 的双箭头紧邻下一关。专属节点将点击框向左上方收进雪景球中央。左列第 11 关的识别框 `[618,429,20,18]` 对应点击框 `[564,386,8,8]`，右列第 2 关的识别框 `[753,378,20,18]` 对应点击框 `[699,335,8,8]`。Story 1 与 Story 2 Normal 仍直接点击双箭头。
+
+`LargeEventMiniGame` 的 base 承载当前主题的小游戏。除 `CurrentEvent` 外的全部 case（含 `Other`）完整覆盖小游戏 `next`，无小游戏时接 `CommonEndTask`。`Other` 的扫荡跟随 base。`LargeEventEnterMission` 是通用红点识别，`LargeEventMissionClaimed` 的颜色特例仍只由相应主题覆盖。
 
 ## 为什么这样分层
 
@@ -73,9 +77,9 @@ Hard 截图的命中框 `[596, 333, 24, 23]` 应用旧 Normal 偏移后为 `[516
 - A：`CurrentEvent` 存在、是 default_case、无非空 override。
 - B：各具体主题完整覆盖要求的共用模板节点。小活动为两个，大活动为三个。
 - C：大活动小游戏路由对所有非 CurrentEvent case 全量覆盖。
-- D：共用扫荡节点禁止携带 `target_offset` 且只允许常规主题覆盖 `template`；`Themes/` 禁止出现与共用节点等价的纯样板单节点文件；每个小活动具体主题完整覆盖扫荡路由且不得混用共用节点与特例节点；base 路由及共用模板与当前入口模板属于同一主题；主题节点及模板归属正确；case 不覆盖主题点击节点；路由无点击动作；节点接回公共后续；非零偏移的 Normal/Hard 混合模板报错。
+- D：每个具体主题完整覆盖扫荡路由。共用节点只允许覆盖 `template`，禁止携带 `target_offset`。大活动的特例节点排在共用节点之前，模板不得重复。小活动的特例节点独立接管扫荡，不混用共用节点。base 和具体主题的路由、模板必须一致。专属节点的模板、动作归本主题所有，点击后接回公共流程。
 
-护栏按 `Themes/{CaseName}.json` 自动发现小活动特例主题，常规主题无需建独立文件与登记名单。它检查结构与归属，不能代替游戏截图和实机落点验证。
+护栏按 `Themes/{CaseName}.json` 自动发现大小活动的特例主题，禁止为常规主题创建等价的单节点样板文件。携带非零偏移的节点不能混用 Normal 和 Hard 模板。护栏检查结构与归属，实际点击效果仍需进入游戏确认。
 
 ```powershell
 npm run test:theme

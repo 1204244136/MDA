@@ -20,7 +20,8 @@
 
 ## 大活动
 
-- 普通关卡/扫荡标记接入 `LargeEventClickStoryStage` / `LargeEventClickStoryStageRepeatable`；主题 case 还需覆盖 `LargeEventEnterMainPage`。base 模板代表当前主题。
+- 每个具体主题覆盖 `LargeEventEnterMainPage`、`LargeEventClickStoryStage`、`LargeEventClickStoryStageRepeatable` 和 `LargeEventEventStageQuickBattleFlow.next`。base 的模板与扫荡路由同步当前主题。
+- 需要偏移的模板移到 `LargeEvent/Themes/{CaseName}.json` 独立点击节点，排在共用节点之前。其余模板仍走共用节点。参见[大活动扫荡和小游戏](../../../../docs/event-theme-routing.md#大活动扫荡和小游戏)。
 - Story 维度由 `LargeEventEnterStory` 决定：OCR `.*STORY.*` 配 `order_by: Vertical` 与 `index: -1` 取最下方的入口（即最新 Story），Story2 锁定（`.*需要通关.*`）时回落 Story1。pipeline 不做难度切换。
 - `Story1` 没有难度变体，`Story2` 才有 Normal / Hard；不要给 `Story1` 造 Normal/Hard 模板。
 - `SP`、`Left` 是主题事实：先看 `assets/resource/image/{LargeEvent|SmallEvent}/{Theme}/` 是否已有同类变体，再决定是否新增；`SP` 不是难度，`Left` 也不是第二套难度。

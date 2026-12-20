@@ -145,6 +145,7 @@
     - `LittleWitchTrick` Normal 使用 `[-80, -30, 0, 0]`，Hard 使用独立节点的 `[-40, 45, 0, 0]`。后者根据 Hard 糖果位于南瓜右上侧的截图定位，移向左下关卡主体；截图离线回放不代替实机点击后的页面验收。
     - 新增特例主题只新增自己的点击节点并切换路由，旧主题节点与共用节点保持原样。共用扫荡路由与共用扫荡节点均不承载主题偏移，也无需给其他主题逐个写归零补丁。
     - 点击节点保留 `order_by: Vertical`、`index: -1`、`post_wait_freezes: 500`，点击后接 `SmallEventEventStageBattlePage` / `SmallEventGoBack`，不恢复历史的 `max_hit: 1` 或 `[JumpBack]` 点击流程。
+- 大活动各具体主题显式覆盖 `LargeEventEventStageQuickBattleFlow.next`，末尾固定为 `LargeEventClickStoryStageRepeatable`、`LargeEventGoBack`。需要偏移的模板从共用节点移到 `LargeEvent/Themes/{CaseName}.json`，专属点击节点排在共用节点之前。详见[大活动扫荡和小游戏](docs/event-theme-routing.md#大活动扫荡和小游戏)。
 - 大活动小游戏路由 `LargeEventMiniGame` 的 base 指向最新主题小游戏入口并接 `CommonEndTask`；无小游戏时为 `["CommonEndTask"]`。
 - 识别与动作参数的 override 仍按字段继承，换模板不会自动清除偏移。`SmallEventEnterMainPage` / `LargeEventEnterMainPage` 的 `[30, 0, 0, 0]` 属全主题通用入口调参，继续保留在 base。主题专属动作配置应集中在主题节点，避免放入共用节点后要求所有主题反向归零。
 - **`CurrentEvent` 与小游戏机制**：`CurrentEvent` **不携带 `pipeline_override`**，因此当前活动是否跑小游戏**100% 依赖 base 节点的 `LargeEventMiniGame`**！
@@ -154,10 +155,10 @@
 
 ### 适配新主题的操作顺序
 
-1. 为新主题写好完整 case：大活动覆盖三个模板节点与 `LargeEventMiniGame`；小活动覆盖 `SmallEventEnterMainPage`、`SmallEventClickStage`，并按主题是否需要专属偏移/拆分选择扫荡接线：
+1. 为新主题写好完整 case：大活动覆盖三个模板节点、扫荡路由与 `LargeEventMiniGame`；小活动覆盖 `SmallEventEnterMainPage`、`SmallEventClickStage`，并按主题是否需要专属偏移/拆分选择扫荡接线：
     - 常规主题：直接覆盖 `SmallEventClickStageRepeatable.recognition.param.template`，并将 `SmallEventEventStageQuickBattleFlow.next` 设为 `["SmallEventClickStageRepeatable", "SmallEventGoBack"]`，不在 `Themes/` 新建文件。
     - 特例主题（不同难度/Story 需独立 `target_offset` 或拆分点击节点）：先在 `Themes/{CaseName}.json` 声明独立点击节点（不同难度偏移不同时拆节点分别测量），再将完整节点列表加 `SmallEventGoBack` 写入 `SmallEventEventStageQuickBattleFlow.next`。
-2. 更新 base 的当前主题：大活动更新三个模板及小游戏路由；小活动更新 `SmallEventEnterMainPage`、`SmallEventClickStage` 及 `SmallEventEventStageQuickBattleFlow.next`（当前主题为常规主题时同步更新 `SmallEventClickStageRepeatable` 的模板）。
+2. 更新 base 的当前主题：大活动更新三个模板、扫荡路由及小游戏路由；小活动更新 `SmallEventEnterMainPage`、`SmallEventClickStage` 及 `SmallEventEventStageQuickBattleFlow.next`（当前主题为常规主题时同步更新 `SmallEventClickStageRepeatable` 的模板）。
 3. `CurrentEvent` **不动**：它没有 override，base 一改就自动跟随。
 4. 往期主题 case 的 `pipeline_override` 一律保留不动，供用户显式回选仍在开放的老活动。
 5. 跑 `npm run test:theme`、`npm run check:theme`，并执行相关框架离线回放与资源/schema 校验。
@@ -189,9 +190,9 @@
 - **断言 A**：`CurrentEvent` 不得携带非空 `pipeline_override`（否则自动跟随失效）。
 - **断言 B**：所有往期主题 case 必须逐个覆盖同一批模板类节点。漏覆盖的主题在 base 换新后会**静默继承新主题模板**，导致回选老活动时永远匹配不上且不报错——这正是护栏存在的意义。
 - **断言 C**：所有往期主题 case（含 `Other`）必须显式覆盖 `LargeEventMiniGame` 的 `next` 数组。漏覆盖的主题会**静默继承最新主题的小游戏**，导致在老活动中误识别当前小游戏。
-- **断言 D**：小活动共用扫荡节点 `SmallEventClickStageRepeatable` 禁止携带 `target_offset`；每个具体主题必须完整声明扫荡路由（复用共用节点并仅覆盖其 `template`，或使用 `Themes/{CaseName}.json` 专属节点，二者不得混用）；`Themes/` 中禁止存在与共用节点等价的纯样板单节点文件；base 路由及共用模板必须与当前入口模板对应的主题一致；特例节点、模板和动作归同一主题并接回公共后续；共用路由无识别与点击动作，case 不得覆盖主题点击节点；携带非零偏移的 Normal/Hard 混合模板会报错。
+- **断言 D**：大小活动的共用扫荡节点禁止携带 `target_offset`，具体主题必须完整声明扫荡路由。大活动将专属节点排在共用节点之前，不能重复挂载模板。小活动的两种路由不得混用。其余检查见[活动主题路由与点击参数隔离](docs/event-theme-routing.md)。
 
-新增小活动特例主题时，按 case 名命名 `Themes/{CaseName}.json`，护栏自动发现其中节点；常规主题直接复用共用节点即可。公共模板节点或大活动小游戏路由集合变化时，再更新脚本的对应清单。`npm run test:theme` 覆盖换主题漏改路由、共用节点误加偏移、纯样板文件及 Normal/Hard 偏移混用等回归。
+新增大小活动特例主题时，按 case 名命名 `Themes/{CaseName}.json`，护栏自动发现其中节点；常规主题直接复用共用节点即可。公共模板节点或大活动小游戏路由集合变化时，再更新脚本的对应清单。`npm run test:theme` 覆盖换主题漏改路由、共用节点误加偏移、纯样板文件及 Normal/Hard 偏移混用等回归。
 
 ## 大型小活动适配
 

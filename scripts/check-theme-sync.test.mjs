@@ -15,6 +15,12 @@ const route = "SmallEventEventStageQuickBattleFlow";
 const shared = "SmallEventClickStageRepeatable";
 const normal = "SmallEventLittleWitchTrickClickStageNormalRepeatable";
 const hard = "SmallEventLittleWitchTrickClickStageHardRepeatable";
+const largeTasks = "assets/tasks/LargeEvent.json";
+const largeMain = "assets/resource/pipeline/Event/LargeEvent/LargeEvent.json";
+const largeStory = "assets/resource/pipeline/Event/LargeEvent/LargeEventStory.json";
+const largeRoute = "LargeEventEventStageQuickBattleFlow";
+const largeShared = "LargeEventClickStoryStageRepeatable";
+const acpuHard = "LargeEventACPUHoHoHoldItClickStory2StageHardRepeatable";
 
 function fixture(t) {
     const dir = mkdtempSync(join(tmpdir(), "mda-theme-check-"));
@@ -25,7 +31,7 @@ function fixture(t) {
     for (const path of [
         "scripts/check-theme-sync.mjs",
         tasks,
-        "assets/tasks/LargeEvent.json",
+        largeTasks,
         "assets/resource/pipeline/Event/SmallEvent",
         "assets/resource/pipeline/Event/LargeEvent",
     ]) {
@@ -34,9 +40,13 @@ function fixture(t) {
     return dir;
 }
 
-function edit(dir, path, change) {
+function readDoc(dir, path) {
     // Fixture files contain only ordinary JSON strings and line comments.
-    const doc = JSON.parse(readFileSync(join(dir, path), "utf8").replace(/\/\/[^\n]*/g, ""));
+    return JSON.parse(readFileSync(join(dir, path), "utf8").replace(/\/\/[^\n]*/g, ""));
+}
+
+function edit(dir, path, change) {
+    const doc = readDoc(dir, path);
     change(doc);
     writeFileSync(join(dir, path), JSON.stringify(doc));
 }
@@ -51,6 +61,81 @@ function check(dir, expected) {
 }
 
 test("现有全部主题通过路由和模板校验", (t) => check(fixture(t)));
+
+test("往期大活动必须显式切回自己的扫荡路由", (t) => {
+    const dir = fixture(t);
+    edit(dir, largeTasks, (doc) => {
+        const cases = doc.option.LargeEventTheme.cases;
+        delete cases.find((c) => c.name === "ArkRanger").pipeline_override[largeRoute];
+        cases.find((c) => c.name === "StarAnis").pipeline_override[largeRoute].next.unshift(acpuHard);
+    });
+    check(dir, /ArkRanger 必须完整声明扫荡 next/);
+    check(dir, /StarAnis 的扫荡路由.*引用了其他主题/);
+});
+
+test("大活动当前主题不能漏接专属扫荡节点", (t) => {
+    const dir = fixture(t);
+    const acpu = readDoc(dir, largeTasks).option.LargeEventTheme.cases.find(
+        (c) => c.name === "ACPUHoHoHoldIt",
+    ).pipeline_override;
+    edit(dir, largeMain, (doc) => {
+        doc.LargeEventEnterMainPage.recognition.param.template =
+            acpu.LargeEventEnterMainPage.recognition.param.template;
+    });
+    edit(dir, largeStory, (doc) => {
+        doc.LargeEventClickStoryStage.recognition.param.template =
+            acpu.LargeEventClickStoryStage.recognition.param.template;
+        doc[largeShared].recognition.param.template = acpu[largeShared].recognition.param.template;
+        doc[largeRoute].next = [
+            largeShared,
+            "LargeEventGoBack",
+        ];
+    });
+    check(dir, /LargeEventTheme.*CurrentEvent\/base 扫荡路由必须与当前具体主题一致/);
+});
+
+test("A.C.P.U. Story 2 Hard 左右两列的扫荡点击框都收进雪景球中央", () => {
+    const node = readDoc(root, "assets/resource/pipeline/Event/LargeEvent/Themes/ACPUHoHoHoldIt.json")[acpuHard];
+    const [
+        dx,
+        dy,
+        dw,
+        dh,
+    ] = node.action.param.target_offset;
+    const width = 20 + dw;
+    const height = 18 + dh;
+    assert.ok(width > 0 && height > 0);
+    // 取两张实机帧中球心附近的安全区域，检查框内所有可能的随机落点。
+    for (const {x, y, cx, cy} of [
+        {x: 618, y: 429, cx: 568, cy: 390},
+        {x: 753, y: 378, cx: 703, cy: 339},
+    ]) {
+        assert.ok(x + dx >= cx - 10 && x + dx + width <= cx + 10);
+        assert.ok(y + dy >= cy - 10 && y + dy + height <= cy + 10);
+    }
+});
+
+test("大活动专属偏移不能污染共用节点或重复使用共用模板", (t) => {
+    const dir = fixture(t);
+    edit(dir, largeStory, (doc) => {
+        doc[largeShared].action.param = {
+            target_offset: [
+                -1,
+                -1,
+                0,
+                0,
+            ],
+        };
+    });
+    edit(dir, largeTasks, (doc) => {
+        const po = doc.option.LargeEventTheme.cases.find((c) => c.name === "ACPUHoHoHoldIt").pipeline_override;
+        po[largeShared].recognition.param.template.push(
+            "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory2StageHardRepeatable.png",
+        );
+    });
+    check(dir, /共用节点 LargeEventClickStoryStageRepeatable 不得携带 target_offset/);
+    check(dir, /ACPUHoHoHoldIt.*与共用扫荡节点重复/);
+});
 
 test("具体主题漏覆盖扫荡路由不能继承当前活动", (t) => {
     const dir = fixture(t);

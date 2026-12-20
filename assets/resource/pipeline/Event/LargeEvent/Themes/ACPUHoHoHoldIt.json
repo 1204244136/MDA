@@ -1,0 +1,45 @@
+{
+    "LargeEventACPUHoHoHoldItClickStory2StageHardRepeatable": {
+        "desc": "雪景球右下角的双箭头", // 通关前也可能出现，能否扫荡由战斗页判断
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    314,
+                    103,
+                    661,
+                    604
+                ],
+                "template": [
+                    "LargeEvent/ACPUHoHoHoldIt/ACPUHoHoHoldItStory2StageHardRepeatable.png"
+                ],
+                "order_by": "Vertical",
+                "index": -1
+            }
+        },
+        "action": {
+            "type": "Click", // 向左上收进雪景球中心，避开下一关的点击区域
+            "param": {
+                "target_offset": [
+                    -54,
+                    -43,
+                    -12,
+                    -10
+                ]
+            }
+        },
+        "post_wait_freezes": {
+            "time": 500,
+            "target": [
+                494,
+                505,
+                294,
+                131
+            ]
+        },
+        "next": [
+            "LargeEventEventStageBattlePage",
+            "LargeEventGoBack"
+        ]
+    }
+}

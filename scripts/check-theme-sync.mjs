@@ -1,6 +1,6 @@
 /**
  * 活动主题一致性护栏：CurrentEvent 无 override；具体主题完整覆盖模板或路由。
- * 小活动默认复用共用扫荡节点（禁止 target_offset），仅需专属偏移或拆分的特例主题放入 Themes/。
+ * 共用扫荡节点禁止 target_offset，需要独立落点的模板放入 Themes/。
  * 用法：npm run check:theme；回归测试：npm run test:theme。
  */
 
@@ -41,6 +41,9 @@ const TARGETS = [
             "LargeEventClickStoryStage",
             "LargeEventClickStoryStageRepeatable",
         ],
+        sharedRepeatableNode: "LargeEventClickStoryStageRepeatable",
+        repeatableRoutingNode: "LargeEventEventStageQuickBattleFlow",
+        themePipelineDir: "assets/resource/pipeline/Event/LargeEvent/Themes",
         expectedRoutingNodes: [
             "LargeEventMiniGame",
         ],
@@ -161,6 +164,14 @@ function deepEqual(a, b) {
 
 /** 检查路由的实际目标及模板归属，守住「默认共用节点 + 特例进 Themes/」双轨边界。 */
 function checkRepeatableRoutes(target, cases, baseNodes) {
+    const large = target.optionName === "LargeEventTheme";
+    const domain = large ? "LargeEvent" : "SmallEvent";
+    const entryName = `${domain}EnterMainPage`;
+    const goBack = `${domain}GoBack`;
+    const afterClick = [
+        `${domain}EventStageBattlePage`,
+        goBack,
+    ];
     const routeName = target.repeatableRoutingNode;
     const sharedNodeName = target.sharedRepeatableNode;
     const sharedNode = baseNodes.get(sharedNodeName);
@@ -182,11 +193,7 @@ function checkRepeatableRoutes(target, cases, baseNodes) {
             sharedNode.action?.type !== "Click" ||
             sharedNode.enabled === false ||
             sharedNode.action.param?.target === false ||
-            JSON.stringify(sharedNode.next) !==
-                JSON.stringify([
-                    "SmallEventEventStageBattlePage",
-                    "SmallEventGoBack",
-                ])
+            !deepEqual(sharedNode.next, afterClick)
         ) {
             fail(`共用扫荡节点 ${sharedNodeName} 必须执行点击并接回共用战斗页面/返回流程。`);
         }
@@ -212,7 +219,8 @@ function checkRepeatableRoutes(target, cases, baseNodes) {
                     node,
                 ] of entries) {
                     if (themeNodes.has(name) || baseNodes.has(name)) fail(`扫荡节点 ${name} 重复声明。`);
-                    if (!name.startsWith(`SmallEvent${theme}ClickStage`)) fail(`${file} 中的 ${name} 不属于该主题。`);
+                    const prefix = `${domain}${theme}${large ? "ClickStory" : "ClickStage"}`;
+                    if (!name.startsWith(prefix)) fail(`${file} 中的 ${name} 不属于该主题。`);
                     themeNodes.set(name, {theme, node});
                 }
                 if (entries.length === 1 && sharedNode) {
@@ -239,11 +247,9 @@ function checkRepeatableRoutes(target, cases, baseNodes) {
         }
     }
 
-    const baseLogo = baseNodes.get("SmallEventEnterMainPage")?.recognition?.param?.template;
-    const currentTheme = concrete.find(
-        (c) =>
-            JSON.stringify(c.pipeline_override?.SmallEventEnterMainPage?.recognition?.param?.template) ===
-            JSON.stringify(baseLogo),
+    const baseLogo = baseNodes.get(entryName)?.recognition?.param?.template;
+    const currentTheme = concrete.find((c) =>
+        deepEqual(c.pipeline_override?.[entryName]?.recognition?.param?.template, baseLogo),
     );
     if (!currentTheme) fail("base 入口模板找不到对应的具体主题 case，无法确认当前扫荡路由归属。");
 
@@ -269,18 +275,28 @@ function checkRepeatableRoutes(target, cases, baseNodes) {
         if (
             !Array.isArray(next) ||
             next.length < 2 ||
-            next.at(-1) !== "SmallEventGoBack" ||
+            next.at(-1) !== goBack ||
             next.some((name) => typeof name !== "string") ||
             new Set(next).size !== next.length
         ) {
-            fail(`${label} 必须完整声明扫荡 next：扫荡点击节点 + SmallEventGoBack。`);
+            fail(`${label} 必须完整声明扫荡 next：扫荡点击节点 + ${goBack}。`);
             return null;
         }
-        const logo = themeCase.pipeline_override?.SmallEventEnterMainPage?.recognition?.param?.template?.[0];
+        const logo = themeCase.pipeline_override?.[entryName]?.recognition?.param?.template?.[0];
         const folder = typeof logo === "string" ? logo.slice(0, logo.lastIndexOf("/") + 1) : "";
         const targets = next.slice(0, -1);
 
-        if (targets.length === 1 && targets[0] === sharedNodeName) {
+        // 大活动把需偏移的模板放在共用节点前，小活动特例则接管整个扫荡路由。
+        if (large && targets.at(-1) !== sharedNodeName) {
+            fail(`${label} 必须在 ${goBack} 前保留 ${sharedNodeName}。`);
+            return null;
+        }
+        if (!large && targets.length > 1 && targets.includes(sharedNodeName)) {
+            fail(`${label} 不能同时混用共用扫荡节点 ${sharedNodeName} 和主题特例节点。`);
+            return null;
+        }
+        const usesShared = targets.at(-1) === sharedNodeName;
+        if (usesShared) {
             if (!isBase) {
                 const sharedOverride = themeCase.pipeline_override?.[sharedNodeName];
                 if (!sharedOverride || typeof sharedOverride !== "object") {
@@ -323,14 +339,9 @@ function checkRepeatableRoutes(target, cases, baseNodes) {
                     fail(`${label} 的 ${sharedNodeName} 模板必须与当前具体主题一致。`);
                 }
             }
-            return "shared";
-        }
-
-        if (targets.includes(sharedNodeName)) {
-            fail(`${label} 不能同时混用共用扫荡节点 ${sharedNodeName} 和主题特例节点。`);
-            return null;
-        }
-        if (!isBase && themeCase.pipeline_override?.[sharedNodeName]) {
+            if (targets.length === 1) return "shared";
+            targets.pop();
+        } else if (!isBase && themeCase.pipeline_override?.[sharedNodeName]) {
             fail(`${label} 已使用主题扫荡路由，不应再覆盖共用节点 ${sharedNodeName}。`);
         }
 
@@ -345,18 +356,17 @@ function checkRepeatableRoutes(target, cases, baseNodes) {
             const templates = node.recognition?.param?.template;
             if (node.recognition?.type !== "TemplateMatch") {
                 fail(`${name} 必须使用 ${themeCase.name} 自己的模板。`);
-            } else {
-                checkTemplates(templates, folder, name, themeCase.name);
+            } else if (checkTemplates(templates, folder, name, themeCase.name) && usesShared) {
+                const sharedTemplates = themeCase.pipeline_override?.[sharedNodeName]?.recognition?.param?.template;
+                if (Array.isArray(sharedTemplates) && templates.some((tpl) => sharedTemplates.includes(tpl))) {
+                    fail(`${label} 的 ${name} 模板与共用扫荡节点重复。`);
+                }
             }
             if (
                 node.action?.type !== "Click" ||
                 node.enabled === false ||
                 node.action.param?.target === false ||
-                JSON.stringify(node.next) !==
-                    JSON.stringify([
-                        "SmallEventEventStageBattlePage",
-                        "SmallEventGoBack",
-                    ])
+                !deepEqual(node.next, afterClick)
             ) {
                 fail(`${name} 必须执行点击并接回共用战斗页面/返回流程。`);
             }
@@ -411,8 +421,12 @@ function checkRepeatableRoutes(target, cases, baseNodes) {
         }
     }
     const other = cases.find((c) => c.name === "Other");
-    if (other?.pipeline_override && Object.keys(other.pipeline_override).length > 0) {
-        fail("Other 应保持无 override，兼容既有跟随当前活动的行为。");
+    if (Object.keys(other?.pipeline_override ?? {}).some((name) => !target.expectedRoutingNodes?.includes(name))) {
+        fail(
+            large
+                ? "Other 只应覆盖小游戏路由，扫荡跟随当前活动。"
+                : "Other 应保持无 override，兼容既有跟随当前活动的行为。",
+        );
     }
     for (const name of themeNodes.keys()) {
         if (!used.has(name)) fail(`主题扫荡节点 ${name} 未被自己的主题路由引用。`);
@@ -495,7 +509,7 @@ for (const target of TARGETS) {
         }
     }
 
-    // ---- 断言 D：小活动扫荡按主题路由，模板与动作属于同一个主题节点 ----
+    // ---- 断言 D：扫荡按主题路由，专属模板与偏移属于同一个主题节点 ----
     if (target.repeatableRoutingNode) {
         checkRepeatableRoutes(target, cases, loadBaseNodes(target));
     }
