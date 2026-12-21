@@ -134,5 +134,7 @@
     "tasker.quota_display.event": "🎁 活动额度（%s）：剩余约 %d 分钟。",
     "tasker.quota_display.event_expired": "🎁 活动额度（%s）：剩余约 %d 分钟已于 %s 过期，不再计入可用额度。",
     "tasker.quota_display.event_expires": "🎁 活动额度（%s）：剩余约 %d 分钟，%s 到期。",
-    "tasker.quota_display.failed": "🍊 无法读取本地额度记录，请检查日志后重试。"
+    "tasker.quota_display.failed": "🍊 无法读取本地额度记录，请检查日志后重试。",
+    "tasker.window_check.blocked": "游戏窗口仍被 %s 遮挡，任务已停止。请移开遮挡窗口后重试。",
+    "tasker.window_check.unavailable": "无法确认游戏窗口可见，任务已停止。请检查游戏窗口和控制器后重试。"
 }

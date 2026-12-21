@@ -134,5 +134,7 @@
     "tasker.quota_display.event": "🎁 Event quota (%s): about %d minutes remaining.",
     "tasker.quota_display.event_expired": "🎁 Event quota (%s): about %d minutes expired at %s and no longer counts toward available quota.",
     "tasker.quota_display.event_expires": "🎁 Event quota (%s): about %d minutes remaining, expires at %s.",
-    "tasker.quota_display.failed": "🍊 Unable to read the local quota record. Check the logs and retry."
+    "tasker.quota_display.failed": "🍊 Unable to read the local quota record. Check the logs and retry.",
+    "tasker.window_check.blocked": "%s is still covering the game window. The task has stopped. Move the other window aside and try again.",
+    "tasker.window_check.unavailable": "Could not verify that the game window is visible. The task has stopped. Check the game window and controller, then try again."
 }
