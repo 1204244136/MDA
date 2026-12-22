@@ -35,10 +35,10 @@ jobs:
         with:
           rebase: true
           branch: ${{ github.ref }}
-          message: "style: 自动格式化代码
+          message: |
+            style(repo): 自动格式化代码
 
-            https://github.com/${{ github.repository
-            }}/actions/runs/${{ github.run_id }}
+            运行记录：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-            [skip changelog]"
+            [skip changelog]
           github_token: ${{ secrets.GITHUB_TOKEN }}

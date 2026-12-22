@@ -20,7 +20,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
 
       - name: Install Prettier
         run: npm install -g prettier
@@ -92,13 +92,13 @@ jobs:
             echo "changes_detected=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: Build commit message
-        id: build_msg
+      - name: List changed schema files
+        id: changed_files
         if: steps.check_status.outputs.changes_detected == 'true'
         run: |
           # 获取变更文件列表（不含路径和后缀）
-          changed_files=$(git diff --name-only tools/schema/ | sed 's|tools/schema/||; s|\.schema\.json||' | tr '\n' ' ' | xargs)
-          echo "msg=chore: 同步 ${changed_files} schema 文件 from MaaFramework" >> $GITHUB_OUTPUT
+          changed_files=$(git diff --name-only HEAD -- tools/schema/ | sed 's|^tools/schema/||; s|\.schema\.json$||')
+          echo "names=${changed_files//$'\n'/、}" >> "$GITHUB_OUTPUT"
 
       - name: Commit and push changes
         if: steps.check_status.outputs.changes_detected == 'true'
@@ -106,11 +106,13 @@ jobs:
         with:
           rebase: true
           branch: ${{ github.ref }}
-          message: "${{ steps.build_msg.outputs.msg }}
+          message: |
+            chore(tools): 从 MaaFramework 同步 JSON Schema 文件
 
-            Triggered by ${{ github.sha }}
+            变更文件：${{ steps.changed_files.outputs.names }}
+            运行记录：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-            [skip changelog]"
+            [skip changelog]
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: No changes detected

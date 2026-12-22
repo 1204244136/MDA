@@ -1,6 +1,6 @@
 # MDA 提交规范
 
-编写、检查或重写提交信息时以本文为准。人工和代理编写的提交（含手写的 squash 合并信息）使用中文，遵守 Conventional Commits。Git 自动生成的合并信息、GitHub Actions 和 Dependabot 的自动提交保留原格式。
+编写、检查或重写提交信息时以本文为准。人工和代理编写的提交（含手写的 squash 合并信息）使用中文，遵守 Conventional Commits。仓库内的 GitHub Actions 工作流遵循[自动提交](#自动提交)约定。Git 自动生成的合并信息和 Dependabot 的自动提交保留原格式。
 
 ## 一、提交单元
 
@@ -88,6 +88,21 @@ fix(SimulationRoom): 修复超频 BIOS 设置按钮分框识别超时
 - 依据：v1.14.7 日志中 18:37:26 至 18:37:44 连续 19 次将 BIOS 和 SETTING 识别为两个文本框，整句匹配失败。
 - 修正：只匹配 SETTING，兼容分框和整句，保留原识别区域和点击方式。
 - 验证：MaaFramework 6.0.0 离线回放中 PP-OCRv5 命中 SETTING（0.995705），PP-OCRv6 命中整句（0.999795）。Prettier、check:desc、maa-tools check 和 git diff --check 通过。未实机点击。
+```
+
+### 自动提交
+
+仓库内的 GitHub Actions 工作流沿用第二节的标题格式。摘要和正文用中文叙述，技术术语、项目名、文件名、链接和控制标记保留原文。自动提交的正文可省略「范围」「依据」「修正」「验证」字段。
+
+工作流用 YAML 的 `message: |` 保留换行，标题后空一行。Schema 同步、图片优化和代码格式化均在正文写明运行记录链接，末尾空一行后单独写 `[skip changelog]`。Schema 同步还需在正文列出变更文件，多个名称用顿号分隔。
+
+```text
+chore(tools): 从 MaaFramework 同步 JSON Schema 文件
+
+变更文件：interface、interface_config、pipeline
+运行记录：https://github.com/1204244136/MDA/actions/runs/123456789
+
+[skip changelog]
 ```
 
 ## 四、提交执行与核验

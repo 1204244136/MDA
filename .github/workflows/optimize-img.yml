@@ -42,9 +42,10 @@ jobs:
         with:
           rebase: true
           branch: ${{ github.ref }}
-          message: "chore: 自动优化图片模板
+          message: |
+            chore(tools): 自动优化图片模板
 
-            https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            运行记录：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-            [skip changelog]"
+            [skip changelog]
           github_token: ${{ secrets.GITHUB_TOKEN }}
