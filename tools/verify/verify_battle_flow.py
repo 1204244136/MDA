@@ -7,17 +7,29 @@ import json
 from pathlib import Path
 import tempfile
 import time
+from typing import NamedTuple
 
 from PIL import Image
 
 from verify_scene_navigation import (
-    B, I, P, ROOT, SIZE, SUCCEEDED, ControllerCallbacks, load_api, read_jsonc, reco_type,
+    B, FAILED, I, P, ROOT, SIZE, SUCCEEDED, ControllerCallbacks, load_api, read_jsonc, reco_type,
 )
 
 
+class Step(NamedTuple):
+    target: str
+    visible: tuple[str, ...]
+    previous_frames: int = 0
+
+
 def click(target, *visible):
-    """画面保持到点击为止，首项是应该被点到的识别框，其余项也同时可见。"""
-    return target, (target, *visible)
+    """首项是应该被点到的识别框，其余项也同时可见。"""
+    return Step(target, (target, *visible))
+
+
+def delayed(step, frames=1):
+    """切换前保留上次的画面，模拟点击已受理但按钮尚未消失。"""
+    return step._replace(previous_frames=frames)
 
 
 def cases():
@@ -48,7 +60,14 @@ def cases():
         "出击前已有扣费遮罩，只取消": [payment],
         "出击后出现扣费遮罩，只取消一次": [normal, payment],
         "快速战斗优先于普通战斗": [quick, win],
-        "快速战斗首次点击无效后重试": [quick, quick, win],
+        "快速战斗按钮滞留后自动结算": [quick, delayed(win, 4)],
+        "快速战斗按钮滞留后弹出次数选择": [quick, delayed(maximum), start, win],
+        "快速战斗后取消迟到的消费确认": [quick, delayed(payment)],
+        "进行战斗按钮滞留后自动结算": [quick, start, delayed(win, 4)],
+        "进行战斗后取消迟到的消费确认": [quick, start, delayed(payment)],
+        "快速战斗无响应时超时且不补点": [quick],
+        "进行战斗无响应时超时且不补点": [quick, start],
+        "连续两场快速战斗各提交一次": [monster, quick, start, win, monster, quick, start, win],
         "快速战斗不可用时走普通战斗": [click("BattleMainVisible", "BattleAvailable", "QuickBattleVisible"), win],
         "均不可用时关闭战斗页": [click("BattleClosePage", "BattleMainVisible", "QuickBattleVisible")],
         "多次战斗点 MAX 后开始": [quick, maximum, start, win],
@@ -121,7 +140,11 @@ def verify(maa, resource):
         setattr(callbacks, name, C.cast(cb, P).value)
 
     def capture(_, buffer):
-        data = screens[min(len(clicks), len(screens) - 1)]
+        index = min(len(clicks), len(screens) - 1)
+        if remaining[index]:
+            remaining[index] -= 1
+            index -= 1
+        data = screens[index]
         return maa.MaaImageBufferSetEncoded(buffer, data, len(data))
 
     def record_click(x, y, _):
@@ -154,11 +177,16 @@ def verify(maa, resource):
         for label, steps in scenarios.items():
             clicks.clear()
             completed.clear()
-            expected = [target for target, _ in steps]
+            expected = [step.target for step in steps]
+            remaining = [step.previous_frames for step in steps] + [0]
+            # 用例停在提交动作时，保持按钮可见直到识别超时。
+            stuck = expected[-1] in {"QuickBattleVisible", "MultipleBattleClickStartBattle"}
             # 取消后原出击页仍然可见，错误的 JumpBack 会在这里再次点击。
             after = ("BattleMainVisible", "BattleAvailable") if expected[-1] == "CommonCancelOptionVisible" else ()
-            screens[:] = [frame(boxes, visible) for _, visible in steps] + [frame(boxes, after)]
-            field = "MapPushingPageEntered" in steps[0][1]
+            if stuck:
+                after = steps[-1].visible
+            screens[:] = [frame(boxes, step.visible) for step in steps] + [frame(boxes, after)]
+            field = "MapPushingPageEntered" in steps[0].visible
             entry = b"MapPushingTaskFlow" if field else b"__BattleProbe"
             job = maa.MaaTaskerPostTask(tasker, entry, overrides)
             deadline = time.monotonic() + 5
@@ -168,7 +196,7 @@ def verify(maa, resource):
                     raise AssertionError((label, "超时", clicks))
                 time.sleep(0.005)
             status = maa.MaaTaskerWait(tasker, job)
-            assert status == SUCCEEDED and clicks == expected, (label, status, clicks, expected)
+            assert status == (FAILED if stuck else SUCCEEDED) and clicks == expected, (label, status, clicks, expected)
             # 只检查首击路径，确认弹窗与点击失效后的重试可以穿插其他节点。
             for index, name in enumerate(completed):
                 if name == "BattleEntryFlow":
@@ -181,8 +209,8 @@ def verify(maa, resource):
                     }, (label, completed)
             if field:
                 waits = sum(
-                    target.startswith("MapPushing") and "MapPushingMinimapVisible" in visible
-                    for target, (_, visible) in zip(expected, steps[1:])
+                    target.startswith("MapPushing") and "MapPushingMinimapVisible" in step.visible
+                    for target, step in zip(expected, steps[1:])
                 )
                 assert completed[-1] == "__MapReturned", (label, completed)
                 assert completed.count("MapPushingWaitForTravel") == waits, (label, completed)

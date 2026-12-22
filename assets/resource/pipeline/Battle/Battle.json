@@ -244,12 +244,16 @@
         "action": {
             "type": "Click"
         },
-        "post_wait_freezes": 500,
+        "post_wait_freezes": {
+            "time": 500,
+            "timeout": 1500 // 原按钮区域可能持续播放动画，限时后转入弹窗和结算识别
+        },
+        "rate_limit": 500,
         "next": [
+            "CommonPurchaseGemBlocked", // 提交后只等弹窗或结算，按钮滞留不能证明出击失败
             "MultipleBattleDialogFlow",
             "MultipleBattleClickStartBattle",
-            "BattleConfirmOperationComplete",
-            "BattleEnterQuickBattle"
+            "BattleConfirmOperationComplete"
         ]
     },
     "MultipleBattleDialogFlow": {
@@ -349,9 +353,10 @@
         "action": {
             "type": "Click"
         },
+        "rate_limit": 500,
         "next": [
-            "MultipleBattleClickStartBattle",
-            "BattleInBattleFlow"
+            "CommonPurchaseGemBlocked",
+            "BattleEntered" // 等进场或结算信号，避免弹窗未消失就再次提交
         ]
     },
     "BattleInBattleFlow": {
