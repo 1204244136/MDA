@@ -85,7 +85,7 @@
         }
     },
     "MapPushingClickMonster": {
-        "desc": "选怪并点击出发", // next 顺序即优先级：战斗/剧情已出现 → 机关 → 再选怪（点不出去就重选）
+        "desc": "选怪并点击出发",
         "recognition": {
             "type": "And",
             "param": {
@@ -99,22 +99,12 @@
         "action": {
             "type": "Click"
         },
-        "post_wait_freezes": {
-            "time": 800, // 点击后等小地图区域静止 800ms 才算走完一步，最多等 3 秒
-            "target": [
-                20,
-                85,
-                122,
-                90
-            ],
-            "threshold": 0.98,
-            "rate_limit": 100,
-            "timeout": 3000
-        },
+        "post_delay": 1200, // 先给近处目标留出转场时间，准备页出现后不再等待小地图
         "next": [
-            "MapPushingTravelInterrupted",
-            "MapPushingClickPlate",
-            "MapPushingClickMonster"
+            "BattleEntryFlow",
+            "CommonSkipPlot",
+            "MapPushingWaitForTravel",
+            "CommonEndTask" // 小地图不可见时交回野外循环，重新判断转场或地图收起
         ]
     },
     "MapPushingClickPlateRaw": {
@@ -185,8 +175,27 @@
         "action": {
             "type": "Click"
         },
+        "post_delay": 1200,
+        "next": [
+            "BattleEntryFlow",
+            "CommonSkipPlot",
+            "MapPushingWaitForTravel",
+            "CommonEndTask"
+        ]
+    },
+    "MapPushingWaitForTravel": {
+        "desc": "等待野外移动结束",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "MapPushingMinimapVisible" // 战斗准备页会遮住小地图，不能用动态背景判断行走状态
+                ]
+            }
+        },
+        "pre_delay": 0,
         "post_wait_freezes": {
-            "time": 800, // 与选怪同一套“等小地图稳定”参数：静止 800ms、最多等 3 秒
+            "time": 800, // 等待结束后弹回野外循环，重新截图选目标
             "target": [
                 20,
                 85,
@@ -195,8 +204,9 @@
             ],
             "threshold": 0.98,
             "rate_limit": 100,
-            "timeout": 3000
-        }
+            "timeout": 1800 // 与点怪和机关的转场等待共用原有行走预算
+        },
+        "post_delay": 0
     },
     "MapPushingClickNearbyPlateRaw": {
         "desc": "中央近景机关补检",
@@ -213,18 +223,6 @@
                     2
                 ],
                 "model": "MapPushing.onnx"
-            }
-        }
-    },
-    "MapPushingTravelInterrupted": {
-        "desc": "战斗准备或剧情已出现，返回推图入口处理",
-        "recognition": {
-            "type": "Or",
-            "param": {
-                "any_of": [
-                    "BattleMainVisible",
-                    "CommonSkipPlot"
-                ]
             }
         }
     },

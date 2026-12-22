@@ -17,6 +17,8 @@
 
 `verify_map_pushing_minimap.py` 用实际项目资源和虚拟控制器验证小地图收起态恢复、展开后的确认、已展开时不重复点击，以及点击无效时不放行。fixture 仅保留真实 UI 的识别区域，周边为合成画面；可用 `--image <截图路径>` 替换收起态输入。日志写入系统临时目录，不连接设备。
 
+`verify_battle_flow.py` 用合成画面验证点怪、机关、剧情与战斗之间的跳转，以及出击按钮可用性、消费拦截、连战和结算。保留实际组合识别和点击动作，替换基础识别并压缩等待。可用 `--dll <路径>` 指定框架版本。测试需要 Pillow，不连接设备，也不测量实机耗时。
+
 ## 运行
 
 从仓库根目录：
@@ -28,6 +30,7 @@
 .venv/Scripts/python.exe tools/verify/verify_small_event_routing.py
 .venv/Scripts/python.exe tools/verify/verify_scene_navigation.py
 .venv/Scripts/python.exe tools/verify/verify_map_pushing_minimap.py
+.venv/Scripts/python.exe tools/verify/verify_battle_flow.py
 ```
 
 `verify_override.py` 依赖 `deps/bin/MaaFramework.dll` 及同目录配套 DLL，

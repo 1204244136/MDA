@@ -9,11 +9,14 @@
                 ]
             }
         },
+        "pre_delay": 0,
         "next": [
+            "CommonPurchaseGemBlocked", // 半透明消费弹窗下仍可能看见出击按钮
             "[JumpBack]BattleCloseModeInfo",
             "[JumpBack]BattleEnterCharacterPage",
-            "BattleEnterQuickBattleFlow",
-            "BattleEnterNormalBattleFlow",
+            "BattleEnterQuickBattle",
+            "BattleConfirmNormalBattle",
+            "BattleEnterNormalBattle",
             "[JumpBack]BattleClosePage",
             "CommonEndTask"
         ]
@@ -227,21 +230,6 @@
             "type": "Click"
         }
     },
-    "BattleEnterQuickBattleFlow": {
-        "desc": "进入快速战斗流程",
-        "recognition": {
-            "type": "And",
-            "param": {
-                "all_of": [
-                    "QuickBattleVisible",
-                    "QuickBattleAvailable"
-                ]
-            }
-        },
-        "next": [
-            "BattleEnterQuickBattle"
-        ]
-    },
     "BattleEnterQuickBattle": {
         "desc": "进入快速战斗",
         "recognition": {
@@ -280,6 +268,7 @@
                 ]
             }
         },
+        "pre_delay": 0,
         "next": [
             "MultipleBattleClickMax",
             "MultipleBattleClickStartBattle"
@@ -367,17 +356,19 @@
     },
     "BattleInBattleFlow": {
         "desc": "战斗中及结算",
+        "pre_delay": 0,
+        "post_delay": 0,
         "timeout": 210000,
         "next": [
             "[JumpBack]BattleSkipBossCutscene",
+            "[JumpBack]DialoguesSkipStory",
+            "[JumpBack]BattleClickNextStage", // 可连战时优先进入下一关，避免结算提示提前退出
+            "BattleConfirmOperationComplete",
+            "BattleOperationFailed",
             "[JumpBack]BattleEnableAutoAim",
             "[JumpBack]BattleEnableAutoCombat",
-            "[JumpBack]DialoguesSkipStory",
-            "[JumpBack]BattleClickNextStage",
             "[JumpBack]CommonConfirmAction",
-            "[JumpBack]BattleFieldChanged",
-            "BattleConfirmOperationComplete",
-            "BattleOperationFailed"
+            "[JumpBack]BattleFieldChanged"
         ]
     },
     "BattleSkipBossCutscene": {
@@ -531,10 +522,14 @@
                 ]
             }
         },
+        "pre_delay": 0,
         "action": {
             "type": "Click"
         },
-        "post_wait_freezes": 500,
+        "post_wait_freezes": {
+            "time": 500,
+            "rate_limit": 100
+        },
         "next": [
             "BattleConfirmOperationComplete",
             "CommonEndTask"
@@ -591,6 +586,29 @@
             }
         }
     },
+    "BattleConfirmNormalBattle": {
+        "desc": "进入准备页时已有出击确认",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CommonConfirmAction",
+                    "BattleEnterNormalBattle" // 仅在原本可出击的准备页接管确认框
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": 500,
+        "timeout": 60000,
+        "next": [
+            "BattleEntered",
+            "CommonPurchaseGemBlocked",
+            "[JumpBack]CommonConfirmAction",
+            "BattleEnterNormalBattle"
+        ]
+    },
     "BattleEnterNormalBattle": {
         "desc": "进入普通战斗",
         "recognition": {
@@ -604,25 +622,13 @@
         },
         "action": {
             "type": "Click"
-        }
-    },
-    "BattleEnterNormalBattleFlow": {
-        "desc": "进入普通战斗流程",
-        "recognition": {
-            "type": "And",
-            "param": {
-                "all_of": [
-                    "BattleMainVisible",
-                    "BattleAvailable"
-                ]
-            }
         },
         "timeout": 60000,
         "next": [
             "BattleEntered",
-            "[JumpBack]CommonPurchaseGemBlocked",
+            "CommonPurchaseGemBlocked", // 取消消费后退出本次出击，不回到原按钮重试
             "[JumpBack]CommonConfirmAction",
-            "[JumpBack]BattleEnterNormalBattle"
+            "BattleEnterNormalBattle"
         ]
     },
     "BattleEntered": {
@@ -639,6 +645,8 @@
                 ]
             }
         },
+        "pre_delay": 0,
+        "post_delay": 0,
         "next": [
             "BattleInBattleFlow"
         ]
