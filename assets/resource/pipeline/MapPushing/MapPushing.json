@@ -301,5 +301,26 @@
             "type": "Click"
         },
         "post_delay": 500 // 留出弹窗淡出关闭时间，避免 JumpBack 下一轮连点关闭按钮后方区域
+    },
+    "MapPushingExitBattleFailed": {
+        "desc": "退出战败结算页并停推图", // 供推图任务覆写 BattleOperationFailed.next 后接管，避免退回野外后重复进战
+        "max_hit": 5, // 防止战败页无法退出时无限重试，达上限后直接停止任务
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CommonGoBack", // 放首位以点击左下角返回按钮
+                    "BattleFailedVisible" // 限定仅在战败页生效，避免退回野外后误点野外返回键
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": 2000, // 沿用战败页返回后的稳定等待，确保切离战败页后再判定结束
+        "next": [
+            "MapPushingExitBattleFailed", // 仍停留在战败页则重试点击返回
+            "CommonStopTask" // 离开战败页后穿透 JumpBack 栈以完成状态终止推图任务
+        ]
     }
 }

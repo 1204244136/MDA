@@ -7,7 +7,15 @@
             "description": "$task.MapPushing.description",
             "group": [
                 "utility"
-            ]
+            ],
+            "pipeline_override": {
+                "BattleOperationFailed": {
+                    "next": [
+                        "MapPushingExitBattleFailed",
+                        "BattleOperationFailed"
+                    ]
+                }
+            }
         }
     ],
     "option": {}
