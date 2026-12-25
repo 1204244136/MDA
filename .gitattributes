@@ -6,8 +6,14 @@
 # marks them as text files (which could brick them).
 *.{png,jpg,jpeg,gif,webp,woff,woff2} binary
 
-# Include JSON files in GitHub language stats and group commented JSON under JSON.
-*.json linguist-detectable=true linguist-language=JSON
+# Treat all json as jsonc
+*.json linguist-language=jsonc
+
+# Include MaaFramework low-code JSON (pipelines, tasks, interface) in GitHub language stats
+# (JSON with Comments belongs to `group: JSON` in Linguist, so stats roll up under JSON).
+assets/interface.json linguist-detectable=true
+assets/resource*/pipeline/**/*.json linguist-detectable=true
+assets/tasks/**/*.json linguist-detectable=true
 
 # Collapse lockfiles by default on GitHub diffs and exclude from language stats.
 uv.lock linguist-generated=true
