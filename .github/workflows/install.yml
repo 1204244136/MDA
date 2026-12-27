@@ -110,8 +110,7 @@ jobs:
   install:
     if: ${{ needs.meta.outputs.skip_desktop != 'true' }}
     needs: meta
-    runs-on: ${{ matrix.os == 'win' && 'windows-latest' || (matrix.os == 'macos' &&
-      'macos-latest' || 'ubuntu-latest') }}
+    runs-on: ${{ matrix.os == 'win' && 'windows-latest' || 'ubuntu-latest' }}
     strategy:
       matrix:
         os: [ win, macos, linux ]
