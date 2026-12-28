@@ -11,6 +11,7 @@
             "option": [
                 "BoxOpeningUseRecruitmentItems",
                 "BoxOpeningOpenChallengerProgressBox",
+                "BoxOpeningOpenCentralGovernmentSupplyChestI",
                 "BoxOpeningOpenBurstManualBox",
                 "BoxOpeningOpenSkillManualBox",
                 "BoxOpeningOpenProfileCustomPack"
@@ -105,6 +106,82 @@
                 }
             ],
             "default_case": "CoreDust"
+        },
+        "BoxOpeningOpenCentralGovernmentSupplyChestI": {
+            "type": "switch",
+            "label": "$option.BoxOpeningOpenCentralGovernmentSupplyChestI.label",
+            "icon": "resource/image/icon/ChallengerProgressBox.png",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "BoxOpeningCentralGovernmentSupplyChestIReward"
+                    ],
+                    "pipeline_override": {
+                        "BoxOpeningClickCentralGovernmentSupplyChestI": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "BoxOpeningClickCentralGovernmentSupplyChestI": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "No"
+        },
+        "BoxOpeningCentralGovernmentSupplyChestIReward": {
+            "type": "select",
+            "label": "$option.BoxOpeningCentralGovernmentSupplyChestIReward.label",
+            "cases": [
+                {
+                    "name": "CreditCase",
+                    "label": "$option.BoxOpeningCentralGovernmentSupplyChestIReward.CreditCase",
+                    "icon": "resource/image/icon/CreditCase.png",
+                    "pipeline_override": {
+                        "BoxOpeningCentralGovernmentSupplyChestIReward": {
+                            "recognition": {
+                                "param": {
+                                    "template": "BoxOpening/CentralGovernmentSupplyCreditCase.png"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "BattleDataSetCase",
+                    "label": "$option.BoxOpeningCentralGovernmentSupplyChestIReward.BattleDataSetCase",
+                    "icon": "resource/image/icon/BattleDataSetCase.png",
+                    "pipeline_override": {
+                        "BoxOpeningCentralGovernmentSupplyChestIReward": {
+                            "recognition": {
+                                "param": {
+                                    "template": "BoxOpening/CentralGovernmentSupplyBattleDataSetCase.png"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "CoreDustCase",
+                    "label": "$option.BoxOpeningCentralGovernmentSupplyChestIReward.CoreDustCase",
+                    "icon": "resource/image/icon/CoreDustCase.png",
+                    "pipeline_override": {
+                        "BoxOpeningCentralGovernmentSupplyChestIReward": {
+                            "recognition": {
+                                "param": {
+                                    "template": "BoxOpening/CentralGovernmentSupplyCoreDustCase.png"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "CoreDustCase"
         },
         "BoxOpeningOpenBurstManualBox": {
             "type": "switch",

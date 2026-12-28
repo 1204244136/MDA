@@ -1,0 +1,128 @@
+{
+    "BoxOpeningCentralGovernmentSupplyChestIVisible": {
+        "desc": "中央政府补给物资 I 可见",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    61,
+                    173,
+                    1170,
+                    447
+                ],
+                "template": "BoxOpening/CentralGovernmentSupplyChestI.png", // 仅取箱体左半部与蓝色底边，避开右下角数量
+                "order_by": "Score" // 同款白箱共存时优先命中蓝色 R 品质
+            }
+        }
+    },
+    "BoxOpeningCentralGovernmentSupplyChestIRarity": {
+        "desc": "中央政府补给物资 I 蓝底",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": "BoxOpeningCentralGovernmentSupplyChestIVisible",
+                "lower": [
+                    0,
+                    130,
+                    190
+                ],
+                "upper": [
+                    100,
+                    220,
+                    255
+                ],
+                "count": 40 // 确认命中格为蓝色 R 品质，排除紫色 SR 挑战者成长宝箱误点
+            }
+        }
+    },
+    "BoxOpeningClickCentralGovernmentSupplyChestI": {
+        "desc": "点击中央政府补给物资 I",
+        "enabled": false,
+        "max_hit": 1,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "BoxOpeningCentralGovernmentSupplyChestIVisible",
+                    "BoxOpeningCentralGovernmentSupplyChestIRarity"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                460,
+                150,
+                360,
+                444
+            ]
+        },
+        "next": [
+            "BoxOpeningClickCentralGovernmentSupplyChestIQuantity",
+            "[JumpBack]CommonClosePage",
+            "BoxOpeningSelectionCategorySelected"
+        ]
+    },
+    "BoxOpeningCentralGovernmentSupplyChestIReward": {
+        "desc": "所选补给物资奖励",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    505,
+                    350,
+                    290,
+                    85
+                ],
+                "template": "BoxOpening/CentralGovernmentSupplyCoreDustCase.png" // 仅取彩色箱盖避开时长文案与数量，由选项覆盖
+            }
+        }
+    },
+    "BoxOpeningCentralGovernmentSupplyChestITitle": {
+        "desc": "中央政府补给物资 I 标题",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    572,
+                    279,
+                    138,
+                    37
+                ],
+                "expected": [
+                    "^中央政府补给物资(?:\\s*[IⅠ1l])?$" // 实机 OCR 可能漏检细竖杠 I，允许省略末尾单字，同时仍排除 II 和 III
+                ]
+            }
+        }
+    },
+    "BoxOpeningClickCentralGovernmentSupplyChestIQuantity": {
+        "desc": "核对补给物资并点选数量",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "BoxOpeningCentralGovernmentSupplyChestIReward",
+                    "BoxOpeningSelectionBoxUnlocked",
+                    "BoxOpeningCentralGovernmentSupplyChestITitle"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    7,
+                    48,
+                    -22,
+                    -6
+                ] // 先向中心收敛再向下偏移到对应资源盒下方的数量数字，避开两侧加减按钮
+            }
+        },
+        "next": [
+            "BoxOpeningClickSelectionMax"
+        ]
+    }
+}

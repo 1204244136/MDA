@@ -208,6 +208,7 @@
         },
         "next": [
             "[JumpBack]BoxOpeningClickChallengerProgressBox",
+            "[JumpBack]BoxOpeningClickCentralGovernmentSupplyChestI",
             "BoxOpeningClickUseAll",
             "CommonEndTask"
         ]

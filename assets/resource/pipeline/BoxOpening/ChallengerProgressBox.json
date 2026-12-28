@@ -1,8 +1,6 @@
 {
-    "BoxOpeningClickChallengerProgressBox": {
-        "desc": "点击挑战者成长宝箱",
-        "enabled": false,
-        "max_hit": 1,
+    "BoxOpeningChallengerProgressBoxVisible": {
+        "desc": "挑战者成长宝箱可见",
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -12,7 +10,42 @@
                     1170,
                     447
                 ],
-                "template": "BoxOpening/ChallengerProgressBox.png" // 仅取箱体上半部以避开右下角数量
+                "template": "BoxOpening/ChallengerProgressBox.png", // 仅取箱体左半部与紫色底边，避开右下角数量
+                "order_by": "Score" // 同款白箱共存时优先命中紫色 SR 品质
+            }
+        }
+    },
+    "BoxOpeningChallengerProgressBoxRarity": {
+        "desc": "挑战者成长宝箱紫底",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": "BoxOpeningChallengerProgressBoxVisible",
+                "lower": [
+                    120,
+                    30,
+                    180
+                ],
+                "upper": [
+                    220,
+                    130,
+                    255
+                ],
+                "count": 40 // 确认命中格为紫色 SR 品质，排除蓝色 R 补给物资误点
+            }
+        }
+    },
+    "BoxOpeningClickChallengerProgressBox": {
+        "desc": "点击挑战者成长宝箱",
+        "enabled": false,
+        "max_hit": 1,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "BoxOpeningChallengerProgressBoxVisible",
+                    "BoxOpeningChallengerProgressBoxRarity"
+                ]
             }
         },
         "action": {
