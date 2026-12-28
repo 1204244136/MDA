@@ -63,12 +63,10 @@
                 {
                     "name": "BoxOpening",
                     "option": {
-                        "BoxOpeningUseRecruitmentItems": "Yes",
+                        "BoxOpeningOpenChallengerProgressBox": "Yes",
+                        "BoxOpeningOpenCentralGovernmentSupplyChestI": "Yes",
                         "BoxOpeningOpenBurstManualBox": "Yes",
-                        "BoxOpeningBurstManual": "III",
-                        "BoxOpeningOpenSkillManualBox": "Yes",
-                        "BoxOpeningSkillManual": "III",
-                        "BoxOpeningOpenProfileCustomPack": "Yes"
+                        "BoxOpeningOpenSkillManualBox": "Yes"
                     }
                 },
                 {
