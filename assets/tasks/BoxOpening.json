@@ -1,34 +1,34 @@
 {
     "task": [
         {
-            "name": "LuckyBoxOpening",
-            "label": "$task.LuckyBoxOpening.label",
-            "entry": "LuckyBoxOpeningMain",
-            "description": "$task.LuckyBoxOpening.description",
+            "name": "BoxOpening",
+            "label": "$task.BoxOpening.label",
+            "entry": "BoxOpeningMain",
+            "description": "$task.BoxOpening.description",
             "group": [
                 "utility"
             ],
             "option": [
-                "LuckyBoxOpeningUseRecruitmentItems",
-                "LuckyBoxOpeningOpenChallengerProgressBox",
-                "LuckyBoxOpeningOpenBurstManualBox",
-                "LuckyBoxOpeningOpenSkillManualBox",
-                "LuckyBoxOpeningOpenProfileCustomPack"
+                "BoxOpeningUseRecruitmentItems",
+                "BoxOpeningOpenChallengerProgressBox",
+                "BoxOpeningOpenBurstManualBox",
+                "BoxOpeningOpenSkillManualBox",
+                "BoxOpeningOpenProfileCustomPack"
             ],
             "doc": [
-                "$task.LuckyBoxOpening.doc"
+                "$task.BoxOpening.doc"
             ]
         }
     ],
     "option": {
-        "LuckyBoxOpeningUseRecruitmentItems": {
+        "BoxOpeningUseRecruitmentItems": {
             "type": "switch",
-            "label": "$option.LuckyBoxOpeningUseRecruitmentItems.label",
+            "label": "$option.BoxOpeningUseRecruitmentItems.label",
             "cases": [
                 {
                     "name": "Yes",
                     "pipeline_override": {
-                        "LuckyBoxOpeningClickRedDot": {
+                        "BoxOpeningClickRedDot": {
                             "enabled": true
                         }
                     }
@@ -36,7 +36,7 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "LuckyBoxOpeningClickRedDot": {
+                        "BoxOpeningClickRedDot": {
                             "enabled": false
                         }
                     }
@@ -44,18 +44,18 @@
             ],
             "default_case": "Yes"
         },
-        "LuckyBoxOpeningOpenChallengerProgressBox": {
+        "BoxOpeningOpenChallengerProgressBox": {
             "type": "switch",
-            "label": "$option.LuckyBoxOpeningOpenChallengerProgressBox.label",
+            "label": "$option.BoxOpeningOpenChallengerProgressBox.label",
             "icon": "resource/image/icon/ChallengerProgressBox.png",
             "cases": [
                 {
                     "name": "Yes",
                     "option": [
-                        "LuckyBoxOpeningChallengerProgressItem"
+                        "BoxOpeningChallengerProgressItem"
                     ],
                     "pipeline_override": {
-                        "LuckyBoxOpeningClickChallengerProgressBox": {
+                        "BoxOpeningClickChallengerProgressBox": {
                             "enabled": true
                         }
                     }
@@ -63,7 +63,7 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "LuckyBoxOpeningClickChallengerProgressBox": {
+                        "BoxOpeningClickChallengerProgressBox": {
                             "enabled": false
                         }
                     }
@@ -71,19 +71,19 @@
             ],
             "default_case": "No"
         },
-        "LuckyBoxOpeningChallengerProgressItem": {
+        "BoxOpeningChallengerProgressItem": {
             "type": "select",
-            "label": "$option.LuckyBoxOpeningChallengerProgressItem.label",
+            "label": "$option.BoxOpeningChallengerProgressItem.label",
             "cases": [
                 {
                     "name": "BattleDataSet",
-                    "label": "$option.LuckyBoxOpeningChallengerProgressItem.BattleDataSet",
+                    "label": "$option.BoxOpeningChallengerProgressItem.BattleDataSet",
                     "icon": "resource/image/icon/BattleDataSet.png",
                     "pipeline_override": {
-                        "LuckyBoxOpeningChallengerProgressItem": {
+                        "BoxOpeningChallengerProgressItem": {
                             "recognition": {
                                 "param": {
-                                    "template": "LuckyBoxOpening/ChallengerBattleDataSet.png"
+                                    "template": "BoxOpening/ChallengerBattleDataSet.png"
                                 }
                             }
                         }
@@ -91,13 +91,13 @@
                 },
                 {
                     "name": "CoreDust",
-                    "label": "$option.LuckyBoxOpeningChallengerProgressItem.CoreDust",
+                    "label": "$option.BoxOpeningChallengerProgressItem.CoreDust",
                     "icon": "resource/image/icon/CoreDust.png",
                     "pipeline_override": {
-                        "LuckyBoxOpeningChallengerProgressItem": {
+                        "BoxOpeningChallengerProgressItem": {
                             "recognition": {
                                 "param": {
-                                    "template": "LuckyBoxOpening/ChallengerCoreDust.png"
+                                    "template": "BoxOpening/ChallengerCoreDust.png"
                                 }
                             }
                         }
@@ -106,18 +106,18 @@
             ],
             "default_case": "CoreDust"
         },
-        "LuckyBoxOpeningOpenBurstManualBox": {
+        "BoxOpeningOpenBurstManualBox": {
             "type": "switch",
-            "label": "$option.LuckyBoxOpeningOpenBurstManualBox.label",
+            "label": "$option.BoxOpeningOpenBurstManualBox.label",
             "icon": "resource/image/icon/BurstManualSelectionBox.png",
             "cases": [
                 {
                     "name": "Yes",
                     "option": [
-                        "LuckyBoxOpeningBurstManual"
+                        "BoxOpeningBurstManual"
                     ],
                     "pipeline_override": {
-                        "LuckyBoxOpeningOpenBurstManualBox": {
+                        "BoxOpeningOpenBurstManualBox": {
                             "enabled": true
                         }
                     }
@@ -125,7 +125,7 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "LuckyBoxOpeningOpenBurstManualBox": {
+                        "BoxOpeningOpenBurstManualBox": {
                             "enabled": false
                         }
                     }
@@ -133,19 +133,19 @@
             ],
             "default_case": "No"
         },
-        "LuckyBoxOpeningBurstManual": {
+        "BoxOpeningBurstManual": {
             "type": "select",
-            "label": "$option.LuckyBoxOpeningBurstManual.label",
+            "label": "$option.BoxOpeningBurstManual.label",
             "cases": [
                 {
                     "name": "I",
-                    "label": "$option.LuckyBoxOpeningBurstManual.I",
+                    "label": "$option.BoxOpeningBurstManual.I",
                     "icon": "resource/image/icon/BurstManualI.png",
                     "pipeline_override": {
-                        "LuckyBoxOpeningBurstManual": {
+                        "BoxOpeningBurstManual": {
                             "recognition": {
                                 "param": {
-                                    "template": "LuckyBoxOpening/BurstManualI.png"
+                                    "template": "BoxOpening/BurstManualI.png"
                                 }
                             }
                         }
@@ -153,13 +153,13 @@
                 },
                 {
                     "name": "II",
-                    "label": "$option.LuckyBoxOpeningBurstManual.II",
+                    "label": "$option.BoxOpeningBurstManual.II",
                     "icon": "resource/image/icon/BurstManualII.png",
                     "pipeline_override": {
-                        "LuckyBoxOpeningBurstManual": {
+                        "BoxOpeningBurstManual": {
                             "recognition": {
                                 "param": {
-                                    "template": "LuckyBoxOpening/BurstManualII.png"
+                                    "template": "BoxOpening/BurstManualII.png"
                                 }
                             }
                         }
@@ -167,13 +167,13 @@
                 },
                 {
                     "name": "III",
-                    "label": "$option.LuckyBoxOpeningBurstManual.III",
+                    "label": "$option.BoxOpeningBurstManual.III",
                     "icon": "resource/image/icon/BurstManualIII.png",
                     "pipeline_override": {
-                        "LuckyBoxOpeningBurstManual": {
+                        "BoxOpeningBurstManual": {
                             "recognition": {
                                 "param": {
-                                    "template": "LuckyBoxOpening/BurstManualIII.png"
+                                    "template": "BoxOpening/BurstManualIII.png"
                                 }
                             }
                         }
@@ -182,18 +182,18 @@
             ],
             "default_case": "III"
         },
-        "LuckyBoxOpeningOpenSkillManualBox": {
+        "BoxOpeningOpenSkillManualBox": {
             "type": "switch",
-            "label": "$option.LuckyBoxOpeningOpenSkillManualBox.label",
+            "label": "$option.BoxOpeningOpenSkillManualBox.label",
             "icon": "resource/image/icon/SkillManualSelectionBox.png",
             "cases": [
                 {
                     "name": "Yes",
                     "option": [
-                        "LuckyBoxOpeningSkillManual"
+                        "BoxOpeningSkillManual"
                     ],
                     "pipeline_override": {
-                        "LuckyBoxOpeningOpenSkillManualBox": {
+                        "BoxOpeningOpenSkillManualBox": {
                             "enabled": true
                         }
                     }
@@ -201,7 +201,7 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "LuckyBoxOpeningOpenSkillManualBox": {
+                        "BoxOpeningOpenSkillManualBox": {
                             "enabled": false
                         }
                     }
@@ -209,19 +209,19 @@
             ],
             "default_case": "No"
         },
-        "LuckyBoxOpeningSkillManual": {
+        "BoxOpeningSkillManual": {
             "type": "select",
-            "label": "$option.LuckyBoxOpeningSkillManual.label",
+            "label": "$option.BoxOpeningSkillManual.label",
             "cases": [
                 {
                     "name": "I",
-                    "label": "$option.LuckyBoxOpeningSkillManual.I",
+                    "label": "$option.BoxOpeningSkillManual.I",
                     "icon": "resource/image/icon/SkillManualI.png",
                     "pipeline_override": {
-                        "LuckyBoxOpeningSkillManual": {
+                        "BoxOpeningSkillManual": {
                             "recognition": {
                                 "param": {
-                                    "template": "LuckyBoxOpening/SkillManualI.png"
+                                    "template": "BoxOpening/SkillManualI.png"
                                 }
                             }
                         }
@@ -229,13 +229,13 @@
                 },
                 {
                     "name": "II",
-                    "label": "$option.LuckyBoxOpeningSkillManual.II",
+                    "label": "$option.BoxOpeningSkillManual.II",
                     "icon": "resource/image/icon/SkillManualII.png",
                     "pipeline_override": {
-                        "LuckyBoxOpeningSkillManual": {
+                        "BoxOpeningSkillManual": {
                             "recognition": {
                                 "param": {
-                                    "template": "LuckyBoxOpening/SkillManualII.png"
+                                    "template": "BoxOpening/SkillManualII.png"
                                 }
                             }
                         }
@@ -243,13 +243,13 @@
                 },
                 {
                     "name": "III",
-                    "label": "$option.LuckyBoxOpeningSkillManual.III",
+                    "label": "$option.BoxOpeningSkillManual.III",
                     "icon": "resource/image/icon/SkillManualIII.png",
                     "pipeline_override": {
-                        "LuckyBoxOpeningSkillManual": {
+                        "BoxOpeningSkillManual": {
                             "recognition": {
                                 "param": {
-                                    "template": "LuckyBoxOpening/SkillManualIII.png"
+                                    "template": "BoxOpening/SkillManualIII.png"
                                 }
                             }
                         }
@@ -258,15 +258,15 @@
             ],
             "default_case": "III"
         },
-        "LuckyBoxOpeningOpenProfileCustomPack": {
+        "BoxOpeningOpenProfileCustomPack": {
             "type": "switch",
-            "label": "$option.LuckyBoxOpeningOpenProfileCustomPack.label",
+            "label": "$option.BoxOpeningOpenProfileCustomPack.label",
             "icon": "resource/image/icon/ProfileCustomPack.png",
             "cases": [
                 {
                     "name": "Yes",
                     "pipeline_override": {
-                        "LuckyBoxOpeningOpenProfileCustomPack": {
+                        "BoxOpeningOpenProfileCustomPack": {
                             "enabled": true
                         }
                     }
@@ -274,7 +274,7 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "LuckyBoxOpeningOpenProfileCustomPack": {
+                        "BoxOpeningOpenProfileCustomPack": {
                             "enabled": false
                         }
                     }

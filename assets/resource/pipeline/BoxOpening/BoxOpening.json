@@ -1,14 +1,14 @@
 {
-    "LuckyBoxOpeningMain": {
+    "BoxOpeningMain": {
         "desc": "宝箱开启",
         "max_hit": 1,
         "next": [
-            "LuckyBoxOpeningEnterFlow",
-            "LuckyBoxOpeningEnterHall",
+            "BoxOpeningEnterFlow",
+            "BoxOpeningEnterHall",
             "[JumpBack]SceneEnterHall"
         ]
     },
-    "LuckyBoxOpeningEnterHall": {
+    "BoxOpeningEnterHall": {
         "desc": "宝箱开启入口",
         "recognition": {
             "type": "And",
@@ -19,10 +19,10 @@
             }
         },
         "next": [
-            "LuckyBoxOpeningEnterInventory"
+            "BoxOpeningEnterInventory"
         ]
     },
-    "LuckyBoxOpeningEnterInventory": {
+    "BoxOpeningEnterInventory": {
         "desc": "大厅底栏的物品栏入口",
         "recognition": {
             "type": "OCR",
@@ -42,10 +42,10 @@
             "type": "Click"
         },
         "next": [
-            "LuckyBoxOpeningEnterFlow"
+            "BoxOpeningEnterFlow"
         ]
     },
-    "LuckyBoxOpeningEnterFlow": {
+    "BoxOpeningEnterFlow": {
         "desc": "宝箱开启进入流程", //每类一个自足子流程，跑完回本节点接着下一个
         "recognition": {
             "type": "And",
@@ -56,12 +56,12 @@
             }
         },
         "next": [
-            "[JumpBack]LuckyBoxOpeningSelectRecruitmentCategory",
-            "[JumpBack]LuckyBoxOpeningSelectEquipmentCategory",
-            "[JumpBack]LuckyBoxOpeningSelectCollectionCategory",
-            "[JumpBack]LuckyBoxOpeningSelectUpgradingCategory",
-            "[JumpBack]LuckyBoxOpeningSelectSkillsCategory",
-            "[JumpBack]LuckyBoxOpeningOpenProfileCustomPack",
+            "[JumpBack]BoxOpeningSelectRecruitmentCategory",
+            "[JumpBack]BoxOpeningSelectEquipmentCategory",
+            "[JumpBack]BoxOpeningSelectCollectionCategory",
+            "[JumpBack]BoxOpeningSelectUpgradingCategory",
+            "[JumpBack]BoxOpeningSelectSkillsCategory",
+            "[JumpBack]BoxOpeningOpenProfileCustomPack",
             "CommonEndTask"
         ]
     },
@@ -82,7 +82,7 @@
             }
         }
     },
-    "LuckyBoxOpeningSelectRecruitmentCategory": {
+    "BoxOpeningSelectRecruitmentCategory": {
         "desc": "选中招募相关分类",
         "max_hit": 1,
         "recognition": {
@@ -94,7 +94,7 @@
                     60,
                     340
                 ],
-                "template": "LuckyBoxOpening/Recruitment.png" // 选中态（蓝）仍可稳定高于默认阈值，不必单独做选中模板
+                "template": "BoxOpening/Recruitment.png" // 选中态（蓝）仍可稳定高于默认阈值，不必单独做选中模板
             }
         },
         "action": {
@@ -110,12 +110,12 @@
             ]
         },
         "next": [
-            "[JumpBack]LuckyBoxOpeningClickRedDot",
-            "LuckyBoxOpeningClickUseAll",
+            "[JumpBack]BoxOpeningClickRedDot",
+            "BoxOpeningClickUseAll",
             "CommonEndTask"
         ]
     },
-    "LuckyBoxOpeningSelectEquipmentCategory": {
+    "BoxOpeningSelectEquipmentCategory": {
         "desc": "选中装备相关分类",
         "max_hit": 1,
         "recognition": {
@@ -127,7 +127,7 @@
                     60,
                     340
                 ],
-                "template": "LuckyBoxOpening/Equipment.png"
+                "template": "BoxOpening/Equipment.png"
             }
         },
         "action": {
@@ -143,11 +143,11 @@
             ]
         },
         "next": [
-            "LuckyBoxOpeningClickUseAll",
+            "BoxOpeningClickUseAll",
             "CommonEndTask"
         ]
     },
-    "LuckyBoxOpeningSelectCollectionCategory": {
+    "BoxOpeningSelectCollectionCategory": {
         "desc": "选中收藏品相关分类",
         "max_hit": 1,
         "recognition": {
@@ -159,7 +159,7 @@
                     60,
                     340
                 ],
-                "template": "LuckyBoxOpening/Collection.png"
+                "template": "BoxOpening/Collection.png"
             }
         },
         "action": {
@@ -175,11 +175,11 @@
             ]
         },
         "next": [
-            "LuckyBoxOpeningClickUseAll",
+            "BoxOpeningClickUseAll",
             "CommonEndTask"
         ]
     },
-    "LuckyBoxOpeningSelectUpgradingCategory": {
+    "BoxOpeningSelectUpgradingCategory": {
         "desc": "选中升级相关分类",
         "max_hit": 1,
         "recognition": {
@@ -191,7 +191,7 @@
                     60,
                     340
                 ],
-                "template": "LuckyBoxOpening/Upgrading.png"
+                "template": "BoxOpening/Upgrading.png"
             }
         },
         "action": {
@@ -207,12 +207,12 @@
             ]
         },
         "next": [
-            "[JumpBack]LuckyBoxOpeningClickChallengerProgressBox",
-            "LuckyBoxOpeningClickUseAll",
+            "[JumpBack]BoxOpeningClickChallengerProgressBox",
+            "BoxOpeningClickUseAll",
             "CommonEndTask"
         ]
     },
-    "LuckyBoxOpeningSelectSkillsCategory": {
+    "BoxOpeningSelectSkillsCategory": {
         "desc": "选中技能相关分类",
         "max_hit": 1,
         "recognition": {
@@ -224,7 +224,7 @@
                     60,
                     340
                 ],
-                "template": "LuckyBoxOpening/Skills.png"
+                "template": "BoxOpening/Skills.png"
             }
         },
         "action": {
@@ -240,13 +240,13 @@
             ]
         },
         "next": [
-            "[JumpBack]LuckyBoxOpeningOpenBurstManualBox",
-            "[JumpBack]LuckyBoxOpeningOpenSkillManualBox",
-            "LuckyBoxOpeningClickUseAll",
+            "[JumpBack]BoxOpeningOpenBurstManualBox",
+            "[JumpBack]BoxOpeningOpenSkillManualBox",
+            "BoxOpeningClickUseAll",
             "CommonEndTask"
         ]
     },
-    "LuckyBoxOpeningClickUseAll": {
+    "BoxOpeningClickUseAll": {
         "desc": "点击全部使用", //白/蓝两态都可识别；切分类会重置为白态，所以每次点一下就是全选
         "recognition": {
             "type": "OCR",
@@ -275,11 +275,11 @@
             ]
         },
         "next": [
-            "LuckyBoxOpeningClickUse",
+            "BoxOpeningClickUse",
             "CommonEndTask"
         ]
     },
-    "LuckyBoxOpeningClickUse": {
+    "BoxOpeningClickUse": {
         "desc": "点击使用", //蓝色=可点；灰色=该类没有可用的随机宝箱/捆包，直接结束本类
         "recognition": {
             "type": "ColorMatch",
@@ -316,11 +316,11 @@
             ]
         },
         "next": [
-            "LuckyBoxOpeningConfirmUse",
+            "BoxOpeningConfirmUse",
             "CommonEndTask"
         ]
     },
-    "LuckyBoxOpeningConfirmUse": {
+    "BoxOpeningConfirmUse": {
         "desc": "确认使用", //弹框高度随道具行数变化，复用 Common 的圆勾图标在弹框下半区搜索
         "recognition": {
             "type": "TemplateMatch",
@@ -353,9 +353,9 @@
             "CommonEndTask"
         ]
     },
-    "LuckyBoxOpeningClickRedDot": {
+    "BoxOpeningClickRedDot": {
         "desc": "点击红点",
-        "enabled": true, // 由选项 LuckyBoxOpeningUseRecruitmentItems 控制，默认开启
+        "enabled": true, // 由选项 BoxOpeningUseRecruitmentItems 控制，默认开启
         "recognition": {
             "type": "TemplateMatch",
             "param": {
@@ -393,18 +393,18 @@
             ]
         },
         "next": [
-            "LuckyBoxOpeningClickMax",
-            "LuckyBoxOpeningClickConfirm"
+            "BoxOpeningClickMax",
+            "BoxOpeningClickConfirm"
         ]
     },
-    "LuckyBoxOpeningClickMax": {
+    "BoxOpeningClickMax": {
         "desc": "点击 MAX",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "LuckyBoxOpeningClickMaxVisible",
-                    "LuckyBoxOpeningClickMaxAvailable"
+                    "BoxOpeningClickMaxVisible",
+                    "BoxOpeningClickMaxAvailable"
                 ]
             }
         },
@@ -412,10 +412,10 @@
             "type": "Click"
         },
         "next": [
-            "LuckyBoxOpeningClickConfirm"
+            "BoxOpeningClickConfirm"
         ]
     },
-    "LuckyBoxOpeningClickMaxVisible": {
+    "BoxOpeningClickMaxVisible": {
         "desc": "MAX 可见",
         "recognition": {
             "type": "TemplateMatch",
@@ -432,12 +432,12 @@
             }
         }
     },
-    "LuckyBoxOpeningClickMaxAvailable": {
+    "BoxOpeningClickMaxAvailable": {
         "desc": "MAX 可点击",
         "recognition": {
             "type": "ColorMatch",
             "param": {
-                "roi": "LuckyBoxOpeningClickMaxVisible",
+                "roi": "BoxOpeningClickMaxVisible",
                 "lower": [
                     140,
                     140,
@@ -452,7 +452,7 @@
             }
         }
     },
-    "LuckyBoxOpeningClickConfirm": {
+    "BoxOpeningClickConfirm": {
         "desc": "点击确认",
         "recognition": {
             "type": "TemplateMatch",
@@ -475,12 +475,12 @@
         "next": [
             "CommonRecruitResultFlow",
             "CommonConfirmReward",
-            "LuckyBoxOpeningClickConfirm" //兜底
+            "BoxOpeningClickConfirm" //兜底
         ]
     },
-    "LuckyBoxOpeningOpenProfileCustomPack": {
+    "BoxOpeningOpenProfileCustomPack": {
         "desc": "点红点开启简介个性化礼包", // 「全部使用」不会勾选简介个性化礼包，走完后切到其他分类检查前 3 格红点开启
-        "enabled": true, // 由选项 LuckyBoxOpeningOpenProfileCustomPack 控制，默认开启
+        "enabled": true, // 由选项 BoxOpeningOpenProfileCustomPack 控制，默认开启
         "max_hit": 1,
         "recognition": {
             "type": "TemplateMatch",
@@ -491,7 +491,7 @@
                     60,
                     50
                 ],
-                "template": "LuckyBoxOpening/Others.png" // 限定在省略号图标所在区域，避免跨栏误匹配
+                "template": "BoxOpening/Others.png" // 限定在省略号图标所在区域，避免跨栏误匹配
             }
         },
         "action": {
@@ -507,11 +507,11 @@
             ]
         },
         "next": [
-            "[JumpBack]LuckyBoxOpeningClickProfileCustomPackRedDot",
+            "[JumpBack]BoxOpeningClickProfileCustomPackRedDot",
             "CommonEndTask"
         ]
     },
-    "LuckyBoxOpeningClickProfileCustomPackRedDot": {
+    "BoxOpeningClickProfileCustomPackRedDot": {
         "desc": "点击简介个性化礼包红点", // 限定前 3 格右上角顶部条带，兼顾前置其他未开启礼盒并避开道具主体与后续格位误开
         "recognition": {
             "type": "TemplateMatch",
@@ -549,8 +549,8 @@
             ]
         },
         "next": [
-            "LuckyBoxOpeningClickMax",
-            "LuckyBoxOpeningClickConfirm"
+            "BoxOpeningClickMax",
+            "BoxOpeningClickConfirm"
         ]
     }
 }

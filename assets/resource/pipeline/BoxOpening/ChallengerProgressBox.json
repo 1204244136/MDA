@@ -1,5 +1,5 @@
 {
-    "LuckyBoxOpeningClickChallengerProgressBox": {
+    "BoxOpeningClickChallengerProgressBox": {
         "desc": "点击挑战者成长宝箱",
         "enabled": false,
         "max_hit": 1,
@@ -12,7 +12,7 @@
                     1170,
                     447
                 ],
-                "template": "LuckyBoxOpening/ChallengerProgressBox.png" // 仅取箱体上半部以避开右下角数量
+                "template": "BoxOpening/ChallengerProgressBox.png" // 仅取箱体上半部以避开右下角数量
             }
         },
         "action": {
@@ -28,12 +28,12 @@
             ]
         },
         "next": [
-            "LuckyBoxOpeningFindChallengerProgressItem",
+            "BoxOpeningFindChallengerProgressItem",
             "[JumpBack]CommonClosePage",
-            "LuckyBoxOpeningSelectionCategorySelected"
+            "BoxOpeningSelectionCategorySelected"
         ]
     },
-    "LuckyBoxOpeningChallengerProgressItem": {
+    "BoxOpeningChallengerProgressItem": {
         "desc": "所选成长材料",
         "recognition": {
             "type": "TemplateMatch",
@@ -44,11 +44,11 @@
                     290,
                     85
                 ],
-                "template": "LuckyBoxOpening/ChallengerCoreDust.png" // 仅取图标上半部避开右下角数量，由选项覆盖
+                "template": "BoxOpening/ChallengerCoreDust.png" // 仅取图标上半部避开右下角数量，由选项覆盖
             }
         }
     },
-    "LuckyBoxOpeningChallengerProgressBoxTitle": {
+    "BoxOpeningChallengerProgressBoxTitle": {
         "desc": "挑战者成长宝箱标题",
         "recognition": {
             "type": "OCR",
@@ -65,15 +65,15 @@
             }
         }
     },
-    "LuckyBoxOpeningFindChallengerProgressItem": {
+    "BoxOpeningFindChallengerProgressItem": {
         "desc": "核对成长宝箱并点选数量",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "LuckyBoxOpeningChallengerProgressItem",
-                    "LuckyBoxOpeningManualBoxUnlocked",
-                    "LuckyBoxOpeningChallengerProgressBoxTitle"
+                    "BoxOpeningChallengerProgressItem",
+                    "BoxOpeningManualBoxUnlocked",
+                    "BoxOpeningChallengerProgressBoxTitle"
                 ]
             }
         },
@@ -89,7 +89,7 @@
             }
         },
         "next": [
-            "LuckyBoxOpeningClickManualMax"
+            "BoxOpeningClickManualMax"
         ]
     }
 }

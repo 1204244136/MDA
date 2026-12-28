@@ -1,5 +1,5 @@
 {
-    "LuckyBoxOpeningOpenBurstManualBox": {
+    "BoxOpeningOpenBurstManualBox": {
         "desc": "爆裂手册自选宝箱",
         "enabled": false,
         "max_hit": 1,
@@ -12,7 +12,7 @@
                     1170,
                     447
                 ],
-                "template": "LuckyBoxOpening/BurstManualBox.png",
+                "template": "BoxOpening/BurstManualBox.png",
                 "threshold": 0.77, // 仅取箱体左侧标记，排除相似的技能和代码标记
                 "order_by": "Score"
             }
@@ -30,12 +30,12 @@
             ]
         },
         "next": [
-            "LuckyBoxOpeningFindBurstManual",
+            "BoxOpeningFindBurstManual",
             "[JumpBack]CommonClosePage",
-            "LuckyBoxOpeningSelectionCategorySelected"
+            "BoxOpeningSelectionCategorySelected"
         ]
     },
-    "LuckyBoxOpeningOpenSkillManualBox": {
+    "BoxOpeningOpenSkillManualBox": {
         "desc": "技能手册自选宝箱",
         "enabled": false,
         "max_hit": 1,
@@ -48,7 +48,7 @@
                     1170,
                     447
                 ],
-                "template": "LuckyBoxOpening/SkillManualBox.png",
+                "template": "BoxOpening/SkillManualBox.png",
                 "threshold": 0.77, // 仅取箱体左侧标记，排除相似的爆裂和代码标记
                 "order_by": "Score"
             }
@@ -66,12 +66,12 @@
             ]
         },
         "next": [
-            "LuckyBoxOpeningFindSkillManual",
+            "BoxOpeningFindSkillManual",
             "[JumpBack]CommonClosePage",
-            "LuckyBoxOpeningSelectionCategorySelected"
+            "BoxOpeningSelectionCategorySelected"
         ]
     },
-    "LuckyBoxOpeningBurstManual": {
+    "BoxOpeningBurstManual": {
         "desc": "所选等级的爆裂手册",
         "recognition": {
             "type": "TemplateMatch",
@@ -82,13 +82,13 @@
                     290,
                     76
                 ],
-                "template": "LuckyBoxOpening/BurstManualIII.png",
+                "template": "BoxOpening/BurstManualIII.png",
                 "threshold": 0.8, // 手册边框相同，避免相邻等级串选
                 "order_by": "Score"
             }
         }
     },
-    "LuckyBoxOpeningSkillManual": {
+    "BoxOpeningSkillManual": {
         "desc": "所选等级的技能手册",
         "recognition": {
             "type": "TemplateMatch",
@@ -99,13 +99,13 @@
                     290,
                     76
                 ],
-                "template": "LuckyBoxOpening/SkillManualIII.png",
+                "template": "BoxOpening/SkillManualIII.png",
                 "threshold": 0.8, // 手册边框相同，避免相邻等级串选
                 "order_by": "Score"
             }
         }
     },
-    "LuckyBoxOpeningManualBoxUnlocked": {
+    "BoxOpeningManualBoxUnlocked": {
         "desc": "宝箱未上锁",
         "recognition": {
             "type": "TemplateMatch",
@@ -116,11 +116,11 @@
                     42,
                     51
                 ],
-                "template": "LuckyBoxOpening/ManualBoxUnlocked.png"
+                "template": "BoxOpening/ManualBoxUnlocked.png"
             }
         }
     },
-    "LuckyBoxOpeningBurstManualBoxTitle": {
+    "BoxOpeningBurstManualBoxTitle": {
         "desc": "爆裂手册自选宝箱标题",
         "recognition": {
             "type": "OCR",
@@ -137,24 +137,24 @@
             }
         }
     },
-    "LuckyBoxOpeningFindBurstManual": {
+    "BoxOpeningFindBurstManual": {
         "desc": "核对爆裂宝箱和手册",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "LuckyBoxOpeningBurstManual",
-                    "LuckyBoxOpeningManualBoxUnlocked",
-                    "LuckyBoxOpeningBurstManualBoxTitle"
+                    "BoxOpeningBurstManual",
+                    "BoxOpeningManualBoxUnlocked",
+                    "BoxOpeningBurstManualBoxTitle"
                 ]
             }
         },
-        "anchor": "LuckyBoxOpeningManualIcon",
+        "anchor": "BoxOpeningManualIcon",
         "next": [
-            "LuckyBoxOpeningClickManualQuantity"
+            "BoxOpeningClickManualQuantity"
         ]
     },
-    "LuckyBoxOpeningSkillManualBoxTitle": {
+    "BoxOpeningSkillManualBoxTitle": {
         "desc": "技能手册自选宝箱标题",
         "recognition": {
             "type": "OCR",
@@ -171,29 +171,29 @@
             }
         }
     },
-    "LuckyBoxOpeningFindSkillManual": {
+    "BoxOpeningFindSkillManual": {
         "desc": "核对技能宝箱和手册",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "LuckyBoxOpeningSkillManual",
-                    "LuckyBoxOpeningManualBoxUnlocked",
-                    "LuckyBoxOpeningSkillManualBoxTitle"
+                    "BoxOpeningSkillManual",
+                    "BoxOpeningManualBoxUnlocked",
+                    "BoxOpeningSkillManualBoxTitle"
                 ]
             }
         },
-        "anchor": "LuckyBoxOpeningManualIcon",
+        "anchor": "BoxOpeningManualIcon",
         "next": [
-            "LuckyBoxOpeningClickManualQuantity"
+            "BoxOpeningClickManualQuantity"
         ]
     },
-    "LuckyBoxOpeningClickManualQuantity": {
+    "BoxOpeningClickManualQuantity": {
         "desc": "所选手册下方的数量框",
         "recognition": {
             "type": "OCR",
             "param": {
-                "roi": "[Anchor]LuckyBoxOpeningManualIcon",
+                "roi": "[Anchor]BoxOpeningManualIcon",
                 "roi_offset": [
                     2,
                     54,
@@ -210,10 +210,10 @@
             "type": "Click"
         },
         "next": [
-            "LuckyBoxOpeningClickManualMax"
+            "BoxOpeningClickManualMax"
         ]
     },
-    "LuckyBoxOpeningClickManualMax": {
+    "BoxOpeningClickManualMax": {
         "desc": "自选箱的最大兑换数量",
         "recognition": {
             "type": "OCR",
@@ -233,10 +233,10 @@
             "type": "Click"
         },
         "next": [
-            "LuckyBoxOpeningConfirmManualQuantity"
+            "BoxOpeningConfirmManualQuantity"
         ]
     },
-    "LuckyBoxOpeningConfirmManualQuantityVisible": {
+    "BoxOpeningConfirmManualQuantityVisible": {
         "desc": "数量弹框确认按钮",
         "recognition": {
             "type": "OCR",
@@ -253,7 +253,7 @@
             }
         }
     },
-    "LuckyBoxOpeningManualQuantitySliderAtMax": {
+    "BoxOpeningManualQuantitySliderAtMax": {
         "desc": "数量滑块已到最右端",
         "recognition": {
             "type": "ColorMatch",
@@ -278,14 +278,14 @@
             }
         }
     },
-    "LuckyBoxOpeningConfirmManualQuantity": {
+    "BoxOpeningConfirmManualQuantity": {
         "desc": "数量滑块已到最右端",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "LuckyBoxOpeningConfirmManualQuantityVisible",
-                    "LuckyBoxOpeningManualQuantitySliderAtMax"
+                    "BoxOpeningConfirmManualQuantityVisible",
+                    "BoxOpeningManualQuantitySliderAtMax"
                 ]
             }
         },
@@ -293,10 +293,10 @@
             "type": "Click"
         },
         "next": [
-            "LuckyBoxOpeningUseManualBox"
+            "BoxOpeningUseManualBox"
         ]
     },
-    "LuckyBoxOpeningUseManualBoxVisible": {
+    "BoxOpeningUseManualBoxVisible": {
         "desc": "自选箱使用按钮",
         "recognition": {
             "type": "OCR",
@@ -313,7 +313,7 @@
             }
         }
     },
-    "LuckyBoxOpeningUseManualBoxAvailable": {
+    "BoxOpeningUseManualBoxAvailable": {
         "desc": "自选箱使用按钮亮起",
         "recognition": {
             "type": "ColorMatch",
@@ -338,14 +338,14 @@
             }
         }
     },
-    "LuckyBoxOpeningUseManualBox": {
+    "BoxOpeningUseManualBox": {
         "desc": "自选宝箱的使用按钮已亮起",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "LuckyBoxOpeningUseManualBoxVisible",
-                    "LuckyBoxOpeningUseManualBoxAvailable"
+                    "BoxOpeningUseManualBoxVisible",
+                    "BoxOpeningUseManualBoxAvailable"
                 ]
             }
         },
@@ -364,10 +364,10 @@
         },
         "next": [
             "[JumpBack]CommonConfirmReward",
-            "LuckyBoxOpeningSelectionCategorySelected"
+            "BoxOpeningSelectionCategorySelected"
         ]
     },
-    "LuckyBoxOpeningSelectionCategorySelected": {
+    "BoxOpeningSelectionCategorySelected": {
         "desc": "已回到对应分类",
         "recognition": {
             "type": "ColorMatch",

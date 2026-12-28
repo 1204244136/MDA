@@ -136,7 +136,7 @@
         "tasks/CoordinatedOperations.json",
         "tasks/SoloRaid.json",
         "tasks/CustomBurst.json",
-        "tasks/LuckyBoxOpening.json",
+        "tasks/BoxOpening.json",
         "tasks/AccountNurturing.json",
         "tasks/CharacterPrep.json",
         "tasks/EquipmentReroll.json",

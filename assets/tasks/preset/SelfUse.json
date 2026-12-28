@@ -61,14 +61,14 @@
                     "name": "LimitedTimeRewards"
                 },
                 {
-                    "name": "LuckyBoxOpening",
+                    "name": "BoxOpening",
                     "option": {
-                        "LuckyBoxOpeningUseRecruitmentItems": "Yes",
-                        "LuckyBoxOpeningOpenBurstManualBox": "Yes",
-                        "LuckyBoxOpeningBurstManual": "III",
-                        "LuckyBoxOpeningOpenSkillManualBox": "Yes",
-                        "LuckyBoxOpeningSkillManual": "III",
-                        "LuckyBoxOpeningOpenProfileCustomPack": "Yes"
+                        "BoxOpeningUseRecruitmentItems": "Yes",
+                        "BoxOpeningOpenBurstManualBox": "Yes",
+                        "BoxOpeningBurstManual": "III",
+                        "BoxOpeningOpenSkillManualBox": "Yes",
+                        "BoxOpeningSkillManual": "III",
+                        "BoxOpeningOpenProfileCustomPack": "Yes"
                     }
                 },
                 {
