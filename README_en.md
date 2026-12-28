@@ -59,7 +59,7 @@ MDA includes a variety of tasks covering dailies, events, and utilities — all 
 
 ### Utilities
 
-- 🎁 **Open Lucky Boxes**: Automatically open various boxes from the inventory.
+- 🎁 **Open Boxes**: Automatically open various boxes from the inventory.
 - 📈 **Account Nurturing**: Automatically perform breakthroughs, synchro device enhancements and other nurturing operations.
 - 🔨 **Effect Reroll**: Automatically reroll effects on T10 equipment, with Character and Single modes.
 - 🗺️ **Auto Map Pushing**: Automatically click monsters to fight and trigger mechanisms to push through main stages.
