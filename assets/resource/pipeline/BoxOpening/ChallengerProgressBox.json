@@ -28,7 +28,7 @@
             ]
         },
         "next": [
-            "BoxOpeningFindChallengerProgressItem",
+            "BoxOpeningClickChallengerProgressQuantity",
             "[JumpBack]CommonClosePage",
             "BoxOpeningSelectionCategorySelected"
         ]
@@ -65,14 +65,14 @@
             }
         }
     },
-    "BoxOpeningFindChallengerProgressItem": {
+    "BoxOpeningClickChallengerProgressQuantity": {
         "desc": "核对成长宝箱并点选数量",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
                     "BoxOpeningChallengerProgressItem",
-                    "BoxOpeningManualBoxUnlocked",
+                    "BoxOpeningSelectionBoxUnlocked",
                     "BoxOpeningChallengerProgressBoxTitle"
                 ]
             }
@@ -89,7 +89,7 @@
             }
         },
         "next": [
-            "BoxOpeningClickManualMax"
+            "BoxOpeningClickSelectionMax"
         ]
     }
 }

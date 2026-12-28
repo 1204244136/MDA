@@ -28,7 +28,7 @@
                 {
                     "name": "Yes",
                     "pipeline_override": {
-                        "BoxOpeningClickRedDot": {
+                        "BoxOpeningClickRecruitmentRedDot": {
                             "enabled": true
                         }
                     }
@@ -36,7 +36,7 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "BoxOpeningClickRedDot": {
+                        "BoxOpeningClickRecruitmentRedDot": {
                             "enabled": false
                         }
                     }
@@ -117,7 +117,7 @@
                         "BoxOpeningBurstManual"
                     ],
                     "pipeline_override": {
-                        "BoxOpeningOpenBurstManualBox": {
+                        "BoxOpeningClickBurstManualBox": {
                             "enabled": true
                         }
                     }
@@ -125,7 +125,7 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "BoxOpeningOpenBurstManualBox": {
+                        "BoxOpeningClickBurstManualBox": {
                             "enabled": false
                         }
                     }
@@ -193,7 +193,7 @@
                         "BoxOpeningSkillManual"
                     ],
                     "pipeline_override": {
-                        "BoxOpeningOpenSkillManualBox": {
+                        "BoxOpeningClickSkillManualBox": {
                             "enabled": true
                         }
                     }
@@ -201,7 +201,7 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "BoxOpeningOpenSkillManualBox": {
+                        "BoxOpeningClickSkillManualBox": {
                             "enabled": false
                         }
                     }
@@ -266,7 +266,7 @@
                 {
                     "name": "Yes",
                     "pipeline_override": {
-                        "BoxOpeningOpenProfileCustomPack": {
+                        "BoxOpeningSelectOthersCategory": {
                             "enabled": true
                         }
                     }
@@ -274,7 +274,7 @@
                 {
                     "name": "No",
                     "pipeline_override": {
-                        "BoxOpeningOpenProfileCustomPack": {
+                        "BoxOpeningSelectOthersCategory": {
                             "enabled": false
                         }
                     }

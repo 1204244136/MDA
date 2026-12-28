@@ -1,5 +1,5 @@
 {
-    "BoxOpeningOpenBurstManualBox": {
+    "BoxOpeningClickBurstManualBox": {
         "desc": "爆裂手册自选宝箱",
         "enabled": false,
         "max_hit": 1,
@@ -35,7 +35,7 @@
             "BoxOpeningSelectionCategorySelected"
         ]
     },
-    "BoxOpeningOpenSkillManualBox": {
+    "BoxOpeningClickSkillManualBox": {
         "desc": "技能手册自选宝箱",
         "enabled": false,
         "max_hit": 1,
@@ -105,7 +105,7 @@
             }
         }
     },
-    "BoxOpeningManualBoxUnlocked": {
+    "BoxOpeningSelectionBoxUnlocked": {
         "desc": "宝箱未上锁",
         "recognition": {
             "type": "TemplateMatch",
@@ -116,7 +116,7 @@
                     42,
                     51
                 ],
-                "template": "BoxOpening/ManualBoxUnlocked.png"
+                "template": "BoxOpening/SelectionBoxUnlocked.png"
             }
         }
     },
@@ -144,7 +144,7 @@
             "param": {
                 "all_of": [
                     "BoxOpeningBurstManual",
-                    "BoxOpeningManualBoxUnlocked",
+                    "BoxOpeningSelectionBoxUnlocked",
                     "BoxOpeningBurstManualBoxTitle"
                 ]
             }
@@ -178,7 +178,7 @@
             "param": {
                 "all_of": [
                     "BoxOpeningSkillManual",
-                    "BoxOpeningManualBoxUnlocked",
+                    "BoxOpeningSelectionBoxUnlocked",
                     "BoxOpeningSkillManualBoxTitle"
                 ]
             }
@@ -210,10 +210,10 @@
             "type": "Click"
         },
         "next": [
-            "BoxOpeningClickManualMax"
+            "BoxOpeningClickSelectionMax"
         ]
     },
-    "BoxOpeningClickManualMax": {
+    "BoxOpeningClickSelectionMax": {
         "desc": "自选箱的最大兑换数量",
         "recognition": {
             "type": "OCR",
@@ -233,10 +233,10 @@
             "type": "Click"
         },
         "next": [
-            "BoxOpeningConfirmManualQuantity"
+            "BoxOpeningConfirmSelectionQuantity"
         ]
     },
-    "BoxOpeningConfirmManualQuantityVisible": {
+    "BoxOpeningConfirmSelectionQuantityVisible": {
         "desc": "数量弹框确认按钮",
         "recognition": {
             "type": "OCR",
@@ -253,7 +253,7 @@
             }
         }
     },
-    "BoxOpeningManualQuantitySliderAtMax": {
+    "BoxOpeningSelectionQuantitySliderAtMax": {
         "desc": "数量滑块已到最右端",
         "recognition": {
             "type": "ColorMatch",
@@ -278,14 +278,14 @@
             }
         }
     },
-    "BoxOpeningConfirmManualQuantity": {
-        "desc": "数量滑块已到最右端",
+    "BoxOpeningConfirmSelectionQuantity": {
+        "desc": "确认自选箱兑换数量",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "BoxOpeningConfirmManualQuantityVisible",
-                    "BoxOpeningManualQuantitySliderAtMax"
+                    "BoxOpeningConfirmSelectionQuantityVisible",
+                    "BoxOpeningSelectionQuantitySliderAtMax"
                 ]
             }
         },
@@ -293,10 +293,10 @@
             "type": "Click"
         },
         "next": [
-            "BoxOpeningUseManualBox"
+            "BoxOpeningUseSelectionBox"
         ]
     },
-    "BoxOpeningUseManualBoxVisible": {
+    "BoxOpeningUseSelectionBoxVisible": {
         "desc": "自选箱使用按钮",
         "recognition": {
             "type": "OCR",
@@ -313,7 +313,7 @@
             }
         }
     },
-    "BoxOpeningUseManualBoxAvailable": {
+    "BoxOpeningUseSelectionBoxAvailable": {
         "desc": "自选箱使用按钮亮起",
         "recognition": {
             "type": "ColorMatch",
@@ -338,14 +338,14 @@
             }
         }
     },
-    "BoxOpeningUseManualBox": {
+    "BoxOpeningUseSelectionBox": {
         "desc": "自选宝箱的使用按钮已亮起",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "BoxOpeningUseManualBoxVisible",
-                    "BoxOpeningUseManualBoxAvailable"
+                    "BoxOpeningUseSelectionBoxVisible",
+                    "BoxOpeningUseSelectionBoxAvailable"
                 ]
             }
         },

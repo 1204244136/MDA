@@ -3,7 +3,7 @@
         "desc": "宝箱开启",
         "max_hit": 1,
         "next": [
-            "BoxOpeningEnterFlow",
+            "BoxOpeningEntryFlow",
             "BoxOpeningEnterHall",
             "[JumpBack]SceneEnterHall"
         ]
@@ -42,10 +42,10 @@
             "type": "Click"
         },
         "next": [
-            "BoxOpeningEnterFlow"
+            "BoxOpeningEntryFlow"
         ]
     },
-    "BoxOpeningEnterFlow": {
+    "BoxOpeningEntryFlow": {
         "desc": "宝箱开启进入流程", //每类一个自足子流程，跑完回本节点接着下一个
         "recognition": {
             "type": "And",
@@ -61,7 +61,7 @@
             "[JumpBack]BoxOpeningSelectCollectionCategory",
             "[JumpBack]BoxOpeningSelectUpgradingCategory",
             "[JumpBack]BoxOpeningSelectSkillsCategory",
-            "[JumpBack]BoxOpeningOpenProfileCustomPack",
+            "[JumpBack]BoxOpeningSelectOthersCategory",
             "CommonEndTask"
         ]
     },
@@ -110,7 +110,7 @@
             ]
         },
         "next": [
-            "[JumpBack]BoxOpeningClickRedDot",
+            "[JumpBack]BoxOpeningClickRecruitmentRedDot",
             "BoxOpeningClickUseAll",
             "CommonEndTask"
         ]
@@ -240,8 +240,8 @@
             ]
         },
         "next": [
-            "[JumpBack]BoxOpeningOpenBurstManualBox",
-            "[JumpBack]BoxOpeningOpenSkillManualBox",
+            "[JumpBack]BoxOpeningClickBurstManualBox",
+            "[JumpBack]BoxOpeningClickSkillManualBox",
             "BoxOpeningClickUseAll",
             "CommonEndTask"
         ]
@@ -353,7 +353,7 @@
             "CommonEndTask"
         ]
     },
-    "BoxOpeningClickRedDot": {
+    "BoxOpeningClickRecruitmentRedDot": {
         "desc": "点击红点",
         "enabled": true, // 由选项 BoxOpeningUseRecruitmentItems 控制，默认开启
         "recognition": {
@@ -393,18 +393,18 @@
             ]
         },
         "next": [
-            "BoxOpeningClickMax",
-            "BoxOpeningClickConfirm"
+            "BoxOpeningClickItemMax",
+            "BoxOpeningConfirmItemUse"
         ]
     },
-    "BoxOpeningClickMax": {
+    "BoxOpeningClickItemMax": {
         "desc": "点击 MAX",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "BoxOpeningClickMaxVisible",
-                    "BoxOpeningClickMaxAvailable"
+                    "BoxOpeningItemMaxVisible",
+                    "BoxOpeningItemMaxAvailable"
                 ]
             }
         },
@@ -412,10 +412,10 @@
             "type": "Click"
         },
         "next": [
-            "BoxOpeningClickConfirm"
+            "BoxOpeningConfirmItemUse"
         ]
     },
-    "BoxOpeningClickMaxVisible": {
+    "BoxOpeningItemMaxVisible": {
         "desc": "MAX 可见",
         "recognition": {
             "type": "TemplateMatch",
@@ -432,12 +432,12 @@
             }
         }
     },
-    "BoxOpeningClickMaxAvailable": {
+    "BoxOpeningItemMaxAvailable": {
         "desc": "MAX 可点击",
         "recognition": {
             "type": "ColorMatch",
             "param": {
-                "roi": "BoxOpeningClickMaxVisible",
+                "roi": "BoxOpeningItemMaxVisible",
                 "lower": [
                     140,
                     140,
@@ -452,7 +452,7 @@
             }
         }
     },
-    "BoxOpeningClickConfirm": {
+    "BoxOpeningConfirmItemUse": {
         "desc": "点击确认",
         "recognition": {
             "type": "TemplateMatch",
@@ -475,11 +475,11 @@
         "next": [
             "CommonRecruitResultFlow",
             "CommonConfirmReward",
-            "BoxOpeningClickConfirm" //兜底
+            "BoxOpeningConfirmItemUse" //兜底
         ]
     },
-    "BoxOpeningOpenProfileCustomPack": {
-        "desc": "点红点开启简介个性化礼包", // 「全部使用」不会勾选简介个性化礼包，走完后切到其他分类检查前 3 格红点开启
+    "BoxOpeningSelectOthersCategory": {
+        "desc": "选中其他相关分类", // 「全部使用」不会勾选简介个性化礼包，走完后切到其他分类检查前 3 格红点开启
         "enabled": true, // 由选项 BoxOpeningOpenProfileCustomPack 控制，默认开启
         "max_hit": 1,
         "recognition": {
@@ -549,8 +549,8 @@
             ]
         },
         "next": [
-            "BoxOpeningClickMax",
-            "BoxOpeningClickConfirm"
+            "BoxOpeningClickItemMax",
+            "BoxOpeningConfirmItemUse"
         ]
     }
 }
