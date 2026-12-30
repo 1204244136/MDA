@@ -62,65 +62,121 @@ func screenDCTarget(info string, config *pienv.Controller) (uintptr, error) {
 	return c.Window, nil
 }
 
-func ensureVisible(hwnd uintptr, inspect func(uintptr) (string, error), restore func(uintptr, bool), wait func(time.Duration)) error {
-	blocker, err := inspect(hwnd)
+func ensureVisible(hwnd uintptr, inspect func(uintptr) (occlusionReport, error), restore func(uintptr, bool), wait func(time.Duration)) error {
+	report, err := inspect(hwnd)
 	minimized := errors.Is(err, errWindowMinimized)
 	if err != nil && !minimized {
 		return err
 	}
-	if !minimized && blocker == "" {
-		log.Debug().Uint("hwnd", uint(hwnd)).Msg("ScreenDC game window is unobstructed")
-		return nil
-	}
-	log.Info().Uint("hwnd", uint(hwnd)).Str("blocker", blocker).Bool("minimized", minimized).
-		Msg("Restoring game window before ScreenDC capture")
-	restore(hwnd, minimized)
+	needsRecovery := minimized || report.hasNonTopmostHit || report.hasNonTopmostBlacklistedOverlap
+	if needsRecovery {
+		log.Info().
+			Uint("hwnd", uint(hwnd)).
+			Bool("minimized", minimized).
+			Any("points", report.hitPoints).
+			Strs("overlapping", report.overlapping).
+			Msg("Restoring game window before ScreenDC capture")
+		restore(hwnd, minimized)
 
-	// 等待异步窗口移动和最小化还原动画完成。只请求一次，发现无遮挡即可放行。
-	for attempt := range 5 {
-		wait(100 * time.Millisecond)
-		blocker, err = inspect(hwnd)
-		if errors.Is(err, errWindowMinimized) {
-			continue
+		// 等待异步窗口移动和最小化还原动画完成。只请求一次，无非置顶遮挡后即刻结束等待。
+		for attempt := range 5 {
+			wait(100 * time.Millisecond)
+			report, err = inspect(hwnd)
+			if errors.Is(err, errWindowMinimized) {
+				continue
+			}
+			if err != nil {
+				return err
+			}
+			if !report.hasNonTopmostHit && !report.hasNonTopmostBlacklistedOverlap {
+				log.Debug().Uint("hwnd", uint(hwnd)).Int("checks", attempt+1).
+					Msg("ScreenDC recovery finished without remaining non-topmost occlusion")
+				break
+			}
 		}
 		if err != nil {
 			return err
 		}
-		if blocker == "" {
-			log.Info().Uint("hwnd", uint(hwnd)).Int("checks", attempt+1).
-				Msg("ScreenDC game window is unobstructed after recovery")
-			return nil
+	}
+
+	if len(report.hitPoints) > 0 || len(report.overlapping) > 0 {
+		event := log.Info()
+		if needsRecovery && report.hasNonTopmostHit {
+			event = log.Warn()
 		}
+		event.
+			Uint("hwnd", uint(hwnd)).
+			Any("points", report.hitPoints).
+			Strs("overlapping", report.overlapping).
+			Msg("Detected windows above game client area before ScreenDC capture")
+	} else if needsRecovery {
+		log.Info().Uint("hwnd", uint(hwnd)).Msg("ScreenDC game window is unobstructed after recovery")
+	} else {
+		log.Debug().Uint("hwnd", uint(hwnd)).Msg("ScreenDC game window is unobstructed")
 	}
-	if err != nil {
-		return err
+
+	if matched := matchBlacklist(report); len(matched) > 0 {
+		return blockedBy(strings.Join(matched, ", "))
 	}
-	return blockedBy(blocker)
+	return nil
 }
 
 var (
 	showWindowAsync     = occlusionUser32.NewProc("ShowWindowAsync")
 	setWindowPos        = occlusionUser32.NewProc("SetWindowPos")
 	setForegroundWindow = occlusionUser32.NewProc("SetForegroundWindow")
+	getForegroundWindow = occlusionUser32.NewProc("GetForegroundWindow")
 )
+
+func isForegroundOrOwned(hwnd uintptr) bool {
+	fg, _, _ := getForegroundWindow.Call()
+	if fg == 0 {
+		return false
+	}
+	if fg == hwnd {
+		return true
+	}
+	gameRoot, _, _ := occlusionGetAncestor.Call(hwnd, gaRoot)
+	fgRoot, _, _ := occlusionGetAncestor.Call(fg, gaRoot)
+	gameOwner := getRootOwner(gameRoot)
+	return gameOwner != 0 && getRootOwner(fgRoot) == gameOwner
+}
+
+func isWindowTopmost(hwnd uintptr) bool {
+	style, _, _ := occlusionGetStyle.Call(hwnd, gwlExStyle)
+	return style&wsExTopmost != 0
+}
 
 func requestForeground(hwnd uintptr, minimized bool) {
 	if !windows.IsWindow(windows.HWND(hwnd)) {
 		return
 	}
+	wasForeground := isForegroundOrOwned(hwnd)
 	if minimized {
 		const swRestore = 9
 		if ok, _, err := showWindowAsync.Call(hwnd, swRestore); ok == 0 {
 			log.Warn().Err(err).Msg("Could not request game window restore")
 		}
 	}
-	// 只调整游戏在普通窗口中的层级，不改变尺寸、位置或永久置顶状态。
-	const swpNoSize, swpNoMove, swpNoActivate, swpAsyncWindowPos = 0x1, 0x2, 0x10, 0x4000
-	if ok, _, err := setWindowPos.Call(hwnd, 0, 0, 0, 0, 0, swpNoSize|swpNoMove|swpNoActivate|swpAsyncWindowPos); ok == 0 {
+	const swpNoSize, swpNoMove, swpNoActivate, swpShowWindow, swpAsyncWindowPos = 0x1, 0x2, 0x10, 0x40, 0x4000
+	if ok, _, err := setWindowPos.Call(hwnd, 0, 0, 0, 0, 0, swpNoSize|swpNoMove|swpShowWindow|swpAsyncWindowPos); ok == 0 {
 		log.Warn().Err(err).Msg("Could not raise game window")
 	}
-	// Windows 可能拒绝切换焦点，能否截图以恢复后的客户区实测为准。
-	if ok, _, _ := setForegroundWindow.Call(hwnd); ok == 0 {
-		log.Debug().Msg("Foreground request declined, checking actual visibility")
+	fgOK, _, _ := setForegroundWindow.Call(hwnd)
+	if fgOK == 0 {
+		log.Debug().Msg("Foreground request declined, falling back to topmost toggle")
+	}
+	// 后台进程调用 HWND_TOP 与 SetForegroundWindow 常被系统限制拒绝，改用临时 TOPMOST→NOTOPMOST 切换提升 Z 序。
+	if fgOK == 0 || wasForeground || !isForegroundOrOwned(hwnd) {
+		wasTopmost := isWindowTopmost(hwnd)
+		hwndTopmost := ^uintptr(0)
+		hwndNoTopmost := ^uintptr(1)
+		if ok, _, err := setWindowPos.Call(hwnd, hwndTopmost, 0, 0, 0, 0, swpNoSize|swpNoMove|swpNoActivate|swpAsyncWindowPos); ok == 0 {
+			log.Warn().Err(err).Msg("Could not temporarily promote game window to topmost")
+		} else if !wasTopmost {
+			if ok, _, err := setWindowPos.Call(hwnd, hwndNoTopmost, 0, 0, 0, 0, swpNoSize|swpNoMove|swpNoActivate|swpAsyncWindowPos); ok == 0 {
+				log.Warn().Err(err).Msg("Could not restore game window non-topmost state")
+			}
+		}
 	}
 }

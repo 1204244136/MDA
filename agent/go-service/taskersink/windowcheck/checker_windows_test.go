@@ -39,47 +39,84 @@ func TestScreenDCTarget(t *testing.T) {
 
 func TestEnsureVisible(t *testing.T) {
 	type observation struct {
-		process string
-		err     error
+		report occlusionReport
+		err    error
 	}
-	covered := observation{process: "Code.exe"}
-	minimized := observation{err: errWindowMinimized}
 	clear := observation{}
+	minimized := observation{err: errWindowMinimized}
+	todeskTopmost := observation{report: occlusionReport{
+		hitPoints:   map[string]int{"ToDesk.exe": 8},
+		overlapping: []string{"ToDesk.exe"},
+	}}
+	codeBehind := observation{report: occlusionReport{
+		hitPoints:        map[string]int{"Code.exe": 200},
+		hasNonTopmostHit: true,
+	}}
+	codePlusTodesk := observation{report: occlusionReport{
+		hitPoints:        map[string]int{"Code.exe": 200, "ToDesk.exe": 8},
+		overlapping:      []string{"Code.exe", "ToDesk.exe"},
+		hasNonTopmostHit: true,
+	}}
+	petTopmost := observation{report: occlusionReport{
+		hitPoints: map[string]int{"WuwaTappo.exe": 40},
+	}}
+	petBehind := observation{report: occlusionReport{
+		hitPoints:        map[string]int{"WuwaTappo.exe": 40},
+		hasNonTopmostHit: true,
+	}}
+	lyricsLockedTopmost := observation{report: occlusionReport{
+		overlapping: []string{"QQMusic.exe"},
+	}}
+	lyricsLockedBehind := observation{report: occlusionReport{
+		overlapping:                     []string{"QQMusic.exe"},
+		hasNonTopmostBlacklistedOverlap: true,
+	}}
+	multiBlocked := observation{report: occlusionReport{
+		hitPoints:   map[string]int{"WuwaTappo.exe": 12},
+		overlapping: []string{"cloudmusic.exe", "QQMusic.exe"},
+	}}
 	for _, tc := range []struct {
-		name     string
-		frames   []observation
-		restores int
-		want     error
+		name      string
+		frames    []observation
+		restores  int
+		want      error
+		wantDelay time.Duration
 	}{
-		{"无遮挡不抢焦点", []observation{clear}, 0, nil},
-		{"窗口恢复后放行", []observation{covered, covered, clear}, 1, nil},
-		{"等待最小化还原", []observation{minimized, minimized, clear}, 1, nil},
-		{"仍被遮挡时报告当前进程", []observation{covered, {process: "overlay.exe"}}, 1, blockedBy("overlay.exe")},
-		{"恢复期间游戏退出", []observation{covered, {err: errInvalidWindow}}, 1, errInvalidWindow},
-		{"窗口仍处于最小化", []observation{minimized}, 1, errWindowMinimized},
-		{"隐藏窗口不强行显示", []observation{{err: errWindowHidden}}, 0, errWindowHidden},
+		{"无遮挡不抢焦点", []observation{clear}, 0, nil, 0},
+		{"仅 ToDesk 置顶浮层放行且不抢焦点", []observation{todeskTopmost}, 0, nil, 0},
+		{"非黑名单普通窗口拉起后放行", []observation{codeBehind, codeBehind, clear}, 1, nil, 200 * time.Millisecond},
+		{"普通窗口拉起后仅剩 ToDesk 浮层提前结束等待", []observation{codePlusTodesk, todeskTopmost}, 1, nil, 100 * time.Millisecond},
+		{"非黑名单普通窗口拉不动仍放行", []observation{codeBehind}, 1, nil, 500 * time.Millisecond},
+		{"等待最小化还原", []observation{minimized, minimized, clear}, 1, nil, 200 * time.Millisecond},
+		{"窗口仍处于最小化", []observation{minimized}, 1, errWindowMinimized, 500 * time.Millisecond},
+		{"隐藏窗口不强行显示", []observation{{err: errWindowHidden}}, 0, errWindowHidden, 0},
+		{"恢复期间游戏退出", []observation{codeBehind, {err: errInvalidWindow}}, 1, errInvalidWindow, 100 * time.Millisecond},
+		{"置顶黑名单进程直接拦停", []observation{petTopmost}, 0, blockedBy("WuwaTappo.exe"), 0},
+		{"非置顶黑名单窗口拉起后放行", []observation{petBehind, clear}, 1, nil, 100 * time.Millisecond},
+		{"非置顶黑名单窗口拉不动则拦停", []observation{petBehind}, 1, blockedBy("WuwaTappo.exe"), 500 * time.Millisecond},
+		{"置顶锁定桌面歌词直接拦停", []observation{lyricsLockedTopmost}, 0, blockedBy("QQMusic.exe"), 0},
+		{"非置顶锁定桌面歌词拉起后放行", []observation{lyricsLockedBehind, clear}, 1, nil, 100 * time.Millisecond},
+		{"多黑名单合并提示", []observation{multiBlocked}, 0, blockedBy("cloudmusic.exe, QQMusic.exe, WuwaTappo.exe"), 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var checks, restores int
 			var delay time.Duration
-			err := ensureVisible(42, func(hwnd uintptr) (string, error) {
+			err := ensureVisible(42, func(hwnd uintptr) (occlusionReport, error) {
 				if hwnd != 42 || checks > 10 {
 					t.Fatalf("unexpected inspection: hwnd=%d, checks=%d", hwnd, checks)
 				}
 				next := tc.frames[min(checks, len(tc.frames)-1)]
 				checks++
-				return next.process, next.err
+				return next.report, next.err
 			}, func(hwnd uintptr, restoreMinimized bool) {
-				if hwnd != 42 || restoreMinimized != (tc.frames[0] == minimized) {
+				if hwnd != 42 || restoreMinimized != errors.Is(tc.frames[0].err, errWindowMinimized) {
 					t.Fatalf("unexpected restore: hwnd=%d, minimized=%v", hwnd, restoreMinimized)
 				}
 				restores++
 			}, func(d time.Duration) { delay += d })
-			if !errors.Is(err, tc.want) || restores != tc.restores || checks < len(tc.frames) {
-				t.Fatalf("err=%v, restores=%d, checks=%d", err, restores, checks)
-			}
-			if delay > 500*time.Millisecond || (tc.restores == 0 && delay != 0) {
-				t.Fatalf("unexpected wait: %v", delay)
+			if !errors.Is(err, tc.want) || restores != tc.restores || checks < len(tc.frames) || delay != tc.wantDelay {
+				t.Fatalf("err=%v (want %v), restores=%d (want %d), checks=%d, delay=%v (want %v)",
+					err, tc.want, restores, tc.restores, checks, delay, tc.wantDelay)
 			}
 		})
 	}
