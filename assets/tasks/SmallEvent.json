@@ -266,6 +266,45 @@
                     }
                 },
                 {
+                    "name": "FairyTalesEnd",
+                    "label": "$option.SmallEventTheme.FairyTalesEnd",
+                    "pipeline_override": {
+                        "SmallEventEnterMainPage": {
+                            "recognition": {
+                                "param": {
+                                    "template": [
+                                        "SmallEvent/FairyTalesEnd/FairyTalesEndLogo.png"
+                                    ]
+                                }
+                            }
+                        },
+                        "SmallEventClickStage": {
+                            "recognition": {
+                                "param": {
+                                    "template": [
+                                        "SmallEvent/FairyTalesEnd/FairyTalesEndStory1Stage.png"
+                                    ]
+                                }
+                            }
+                        },
+                        "SmallEventClickStageRepeatable": {
+                            "recognition": {
+                                "param": {
+                                    "template": [
+                                        "SmallEvent/FairyTalesEnd/FairyTalesEndStory1StageRepeatable.png"
+                                    ]
+                                }
+                            }
+                        },
+                        "SmallEventEventStageQuickBattleFlow": {
+                            "next": [
+                                "SmallEventClickStageRepeatable",
+                                "SmallEventGoBack"
+                            ]
+                        }
+                    }
+                },
+                {
                     "name": "Other",
                     "label": "$option.SmallEventTheme.Other"
                 }

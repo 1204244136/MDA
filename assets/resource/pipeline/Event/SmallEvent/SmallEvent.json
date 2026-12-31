@@ -40,7 +40,7 @@
                     49
                 ], // 避开横幅左上角倒计时角标区域，位置偏高的模板直接失配退出以提早暴露问题
                 "template": [
-                    "SmallEvent/SkyOnTheRock/SkyOnTheRockLogo.png" //当前活动，随最新主题更新
+                    "SmallEvent/FairyTalesEnd/FairyTalesEndLogo.png" //当前活动，随最新主题更新
                 ]
             }
         },

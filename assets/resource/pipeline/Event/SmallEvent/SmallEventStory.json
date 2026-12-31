@@ -187,7 +187,7 @@
                     604
                 ],
                 "template": [
-                    "SmallEvent/SkyOnTheRock/SkyOnTheRockStageNormal.png" //当前活动，随最新主题更新
+                    "SmallEvent/FairyTalesEnd/FairyTalesEndStory1Stage.png" //当前活动，随最新主题更新
                 ],
                 "order_by": "Vertical",
                 "index": -1
@@ -214,7 +214,7 @@
                     604
                 ],
                 "template": [
-                    "SmallEvent/SkyOnTheRock/SkyOnTheRockStageNormalRepeatable.png" //当前活动，随最新主题更新
+                    "SmallEvent/FairyTalesEnd/FairyTalesEndStory1StageRepeatable.png" //当前活动，随最新主题更新
                 ],
                 "order_by": "Vertical",
                 "index": -1
