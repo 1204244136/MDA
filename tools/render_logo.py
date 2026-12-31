@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 import hashlib
 import io
 import json
@@ -64,10 +64,14 @@ def parse_iso_date(value: str) -> date:
     return date.fromisoformat(value.strip())
 
 
-def today_in_timezone(offset_hours: int = 8) -> date:
-    """获取指定 UTC 偏移时区的当前日期。"""
+def _schedule_time(on_date: date | None, offset_hours: int) -> datetime:
+    """按排期时区判定，单独指定日期时取当天零点。"""
     tz = timezone(timedelta(hours=offset_hours))
-    return datetime.now(tz).date()
+    if on_date is None:
+        return datetime.now(tz)
+    if isinstance(on_date, datetime):
+        return on_date.astimezone(tz) if on_date.tzinfo else on_date.replace(tzinfo=tz)
+    return datetime.combine(on_date, time.min, tz)
 
 
 def matches_date_spec(target: date, spec: str) -> bool:
@@ -93,6 +97,16 @@ def matches_range(target: date, start: str, end: str) -> bool:
             return start_md <= cur <= end_md
         return cur >= start_md or cur <= end_md
     return date.fromisoformat(s) <= target <= date.fromisoformat(e)
+
+
+def _in_window(moment: datetime, window: dict[str, str]) -> bool:
+    """end_before 只限制结束日，未设置时包含整个结束日。"""
+    day = moment.date()
+    if not matches_range(day, window["start"], window["end"]):
+        return False
+    if "end_before" in window and matches_date_spec(day, window["end"]):
+        return moment.time() < time.fromisoformat(window["end_before"])
+    return True
 
 
 def _priority_for_hit(tier: str, is_core: bool) -> int:
@@ -145,7 +159,8 @@ def resolve_logo_theme(
         return requested
 
     offset_hours = int(schedule.get("timezone_offset_hours", 8))
-    target = on_date or today_in_timezone(offset_hours)
+    moment = _schedule_time(on_date, offset_hours)
+    target = moment.date()
 
     for blackout_spec in schedule.get("blackout", []):
         if matches_date_spec(target, str(blackout_spec)):
@@ -156,11 +171,7 @@ def resolve_logo_theme(
     for entry in themes:
         window_key = mode if entry.get(mode) else "readme"
         ranges = entry.get(window_key, [])
-        in_window = any(
-            matches_range(target, str(item["start"]), str(item["end"]))
-            for item in ranges
-        )
-        if not in_window:
+        if not any(_in_window(moment, item) for item in ranges):
             continue
         is_core = any(matches_date_spec(target, str(spec)) for spec in entry.get("core", []))
         prio = _priority_for_hit(str(entry.get("tier", "minor")), is_core)
@@ -524,7 +535,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.theme_json is not None:
         schedule = _load_schedule(args.schedule)
-        eff_date = target_date or today_in_timezone(int(schedule.get("timezone_offset_hours", 8)))
+        eff_date = _schedule_time(target_date, int(schedule.get("timezone_offset_hours", 8))).date()
         meta = {
             "theme": resolved_theme,
             "mode": mode_arg,

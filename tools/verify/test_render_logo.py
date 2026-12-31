@@ -1,6 +1,6 @@
 """验证默认 assets/logo.svg 光栅化输出及节日主题合成、日期调度与冲突裁决逻辑。"""
 
-from datetime import date
+from datetime import date, datetime
 import io
 import json
 import re
@@ -85,11 +85,13 @@ class RenderLogoTest(unittest.TestCase):
                 actual_sizes.add((256 if w == 0 else w, 256 if h == 0 else h))
             self.assertEqual(actual_sizes, {(s, s) for s in ICO_SIZES})
 
-    def test_repo_schedule_activates_christmas_and_respects_blackout(self) -> None:
+    def test_repo_schedule_activates_holidays_and_respects_blackout(self) -> None:
         schedule = json.loads(DEFAULT_SCHEDULE.read_text(encoding="utf-8"))
         themes = {entry["name"]: entry for entry in schedule.get("themes", [])}
         self.assertIn("christmas", themes)
+        self.assertIn("new-year", themes)
         self.assertEqual(themes["christmas"]["tier"], "minor")
+        self.assertEqual(themes["new-year"]["tier"], "major")
 
         expected_cases = [
             (date(2026, 12, 2), "default"),
@@ -99,8 +101,16 @@ class RenderLogoTest(unittest.TestCase):
             (date(2026, 12, 24), "christmas"),
             (date(2026, 12, 25), "christmas"),
             (date(2026, 12, 30), "christmas"),
-            (date(2026, 12, 31), "default"),
-            (date(2027, 1, 1), "default"),
+            (date(2026, 12, 31), "new-year"),
+            (date(2027, 1, 1), "new-year"),
+            (date(2027, 1, 7), "new-year"),
+            (date(2027, 1, 20), "new-year"),
+            (date(2027, 1, 21), "new-year"),
+            (datetime.fromisoformat("2027-01-21T04:59:59+09:00"), "new-year"),
+            (datetime.fromisoformat("2027-01-21T05:00:00+09:00"), "default"),
+            (date(2027, 1, 22), "default"),
+            (date(2027, 12, 31), "default"),
+            (date(2028, 1, 1), "default"),
         ]
         for mode in ("readme", "release"):
             for d, expected in expected_cases:
@@ -110,8 +120,15 @@ class RenderLogoTest(unittest.TestCase):
                         expected,
                     )
 
-        resolved, svg_text = compose_logo_svg(theme="christmas")
-        self.assertEqual(resolved, "christmas")
+    def test_repo_holiday_logos_render_safe_svg_png_and_ico(self) -> None:
+        for theme in ("christmas", "new-year"):
+            with self.subTest(theme=theme):
+                self._assert_holiday_logo(theme)
+
+    def _assert_holiday_logo(self, theme: str) -> None:
+        resolved, svg_text = compose_logo_svg(theme=theme)
+        self.assertEqual(resolved, theme)
+        self.assertEqual(svg_text, (DEFAULT_SCHEDULE.parent / f"{theme}.svg").read_text(encoding="utf-8"))
         root = ET.fromstring(svg_text)
         tags = {
             el.tag.split("}", 1)[1] if "}" in el.tag else el.tag
@@ -122,14 +139,14 @@ class RenderLogoTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
             default_png = tmp_dir / "default.png"
-            xmas_png = tmp_dir / "christmas.png"
-            xmas_ico = tmp_dir / "christmas.ico"
+            theme_png = tmp_dir / f"{theme}.png"
+            theme_ico = tmp_dir / f"{theme}.ico"
             render_logo_png(default_png, theme="default")
-            render_logo_png(xmas_png, theme="christmas")
-            render_logo_ico(xmas_ico, theme="christmas")
+            render_logo_png(theme_png, theme=theme)
+            render_logo_ico(theme_ico, theme=theme)
 
-            with Image.open(default_png) as im_def, Image.open(xmas_png) as im_xmas:
-                rgba = im_xmas.convert("RGBA")
+            with Image.open(default_png) as im_def, Image.open(theme_png) as im_theme:
+                rgba = im_theme.convert("RGBA")
                 self.assertEqual(rgba.size, (DEFAULT_PNG_SIZE, DEFAULT_PNG_SIZE))
                 for corner in (
                     (0, 0),
@@ -141,7 +158,7 @@ class RenderLogoTest(unittest.TestCase):
                 diff = ImageChops.difference(im_def.convert("RGBA"), rgba)
                 self.assertIsNotNone(diff.getbbox())
 
-            data = xmas_ico.read_bytes()
+            data = theme_ico.read_bytes()
             reserved, ico_type, count = struct.unpack("<HHH", data[:6])
             self.assertEqual((reserved, ico_type, count), (0, 1, len(ICO_SIZES)))
             actual_sizes = set()
