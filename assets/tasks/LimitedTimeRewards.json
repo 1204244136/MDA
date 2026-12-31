@@ -10,7 +10,8 @@
             ],
             "option": [
                 "LimitedTimeRewardsFreeRecruit",
-                "LimitedTimeRewardsVoltTrip"
+                "LimitedTimeRewardsVoltTrip",
+                "LimitedTimeRewardsNewYearBonus"
             ]
         }
     ],
@@ -53,6 +54,29 @@
                     "name": "No",
                     "pipeline_override": {
                         "LimitedTimeRewardsVoltTripMain": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "No"
+        },
+        "LimitedTimeRewardsNewYearBonus": {
+            "type": "switch",
+            "label": "$option.LimitedTimeRewardsNewYearBonus.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "LimitedTimeRewardsNewYearBonusMain": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "LimitedTimeRewardsNewYearBonusMain": {
                             "enabled": false
                         }
                     }

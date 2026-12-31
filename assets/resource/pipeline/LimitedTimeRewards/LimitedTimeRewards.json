@@ -25,6 +25,7 @@
         "next": [
             "[JumpBack]LimitedTimeRewardsFreeRecruitMain",
             "[JumpBack]LimitedTimeRewardsVoltTripMain",
+            "[JumpBack]LimitedTimeRewardsNewYearBonusMain",
             "CommonEndTask"
         ]
     }

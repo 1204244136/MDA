@@ -1,0 +1,167 @@
+{
+    "LimitedTimeRewardsNewYearBonusMain": {
+        "desc": "NEW YEAR BONUS 入口",
+        "max_hit": 1,
+        "next": [
+            "LimitedTimeRewardsNewYearBonusEntryFlow",
+            "[JumpBack]SceneEnterHall"
+        ]
+    },
+    "LimitedTimeRewardsNewYearBonusEntryFlow": {
+        "desc": "NEW YEAR BONUS 横幅入口",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CommonArkVisible"
+                ]
+            }
+        },
+        "next": [
+            "LimitedTimeRewardsClickNewYearBonusBanner",
+            "[JumpBack]CommonSwipeBanner",
+            "CommonEndTask"
+        ]
+    },
+    "LimitedTimeRewardsClickNewYearBonusBanner": {
+        "desc": "点击 NEW YEAR BONUS 横幅",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    9,
+                    60,
+                    151,
+                    52
+                ],
+                "template": [
+                    "LimitedTimeRewards/NewYearBonus/NewYearBonus.png"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": 2000,
+        "next": [
+            "LimitedTimeRewardsNewYearBonusFlow",
+            "CommonEndTask"
+        ]
+    },
+    "LimitedTimeRewardsNewYearBonusEntered": {
+        "desc": "已进入 NEW YEAR BONUS 活动页",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    540,
+                    410,
+                    200,
+                    35
+                ],
+                "expected": [
+                    ".*每日扭蛋.*"
+                ]
+            }
+        }
+    },
+    "LimitedTimeRewardsNewYearBonusFlow": {
+        "desc": "NEW YEAR BONUS 扭蛋流程",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "LimitedTimeRewardsNewYearBonusEntered"
+                ]
+            }
+        },
+        "next": [
+            "[JumpBack]CommonConfirmReward",
+            "LimitedTimeRewardsNewYearBonusClose",
+            "[JumpBack]LimitedTimeRewardsNewYearBonusClickGacha",
+            "CommonReturnHall"
+        ]
+    },
+    "LimitedTimeRewardsNewYearBonusClickGacha": {
+        "desc": "点击扭蛋按钮",
+        "max_hit": 5, // 防异常情况无限空点，正常终止由旋钮灰态判断
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    580,
+                    500,
+                    120,
+                    80
+                ],
+                "expected": [
+                    "扭蛋"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 500,
+            "rate_limit": 200
+        }
+    },
+    "LimitedTimeRewardsNewYearBonusCloseVisible": {
+        "desc": "底部关闭文案可见",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    580,
+                    610,
+                    120,
+                    50
+                ],
+                "expected": [
+                    ".*关闭.*"
+                ]
+            }
+        }
+    },
+    "LimitedTimeRewardsNewYearBonusExhausted": {
+        "desc": "扭蛋旋钮已呈耗尽灰态", // 只框旋钮下半部原白底按钮区，可用态为亮白底配黑字而耗尽态为暗灰底
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    615,
+                    515,
+                    50,
+                    35
+                ],
+                "lower": [
+                    85,
+                    85,
+                    85
+                ],
+                "upper": [
+                    145,
+                    145,
+                    145
+                ],
+                "count": 800 // 高于可用态文字描边杂灰，避免奖励弹窗过渡期提前关窗
+            }
+        }
+    },
+    "LimitedTimeRewardsNewYearBonusClose": {
+        "desc": "次数耗尽后关闭弹窗", // 关弹窗返回动态大厅，不挂静止等待
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "LimitedTimeRewardsNewYearBonusCloseVisible", // 放首位：命中框即底部关闭文案，点击落在其上
+                    "LimitedTimeRewardsNewYearBonusExhausted"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        }
+    }
+}
