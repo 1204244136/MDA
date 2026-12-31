@@ -87,9 +87,9 @@
             "param": {
                 "roi": [
                     670,
-                    625,
+                    580,
                     155,
-                    66
+                    111
                 ], // 向上放宽以同时兼容不同版式签到弹窗的全部领取按钮位置
                 "expected": [
                     ".*全部.*"
@@ -98,7 +98,7 @@
         }
     },
     "DailyLoginReturnHall": {
-        "desc": "全部领取变灰后关闭签到弹窗", // 优先点右上角关闭按钮，无关闭按钮的版式退回点击空白关闭
+        "desc": "全部领取变灰后关闭签到弹窗", // 依次尝试右上角关闭、左下角主页按钮和点击空白，兼容不同版式签到页
         "recognition": {
             "type": "And",
             "param": {
@@ -110,6 +110,7 @@
         },
         "next": [
             "CommonClosePage",
+            "CommonClickHomeButton",
             "CommonClickBlank"
         ]
     },
