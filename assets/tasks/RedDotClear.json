@@ -16,6 +16,7 @@
                 "RedDotClearArchives",
                 "RedDotClearCostumeGacha",
                 "RedDotClearRhythmGame",
+                "RedDotClearRaidRush",
                 "RedDotClearBlaBla",
                 "RedDotClearArcade",
                 "RedDotClearCommandCenter"
@@ -173,6 +174,28 @@
                     "name": "No",
                     "pipeline_override": {
                         "RedDotClearRhythmGame": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ]
+        },
+        "RedDotClearRaidRush": {
+            "type": "switch",
+            "label": "$option.RedDotClearRaidRush.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "RedDotClearRaidRush": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "RedDotClearRaidRush": {
                             "enabled": false
                         }
                     }

@@ -1,0 +1,226 @@
+{
+    "RedDotClearRaidRush": {
+        "desc": "消除突击狂潮的红点",
+        "max_hit": 1,
+        "next": [
+            "RedDotClearRaidRushEnterHall",
+            "[JumpBack]CommonReturnHall"
+        ]
+    },
+    "RedDotClearRaidRushEnterHall": {
+        "desc": "突击狂潮大厅入口",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CommonArkVisible"
+                ]
+            }
+        },
+        "next": [
+            "RedDotClearRaidRushClickEntry",
+            "[JumpBack]RedDotClearClickMore",
+            "CommonEndTask"
+        ]
+    },
+    "RedDotClearRaidRushClickEntry": {
+        "desc": "点击突击狂潮角标",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "RaidRushVisible",
+                    "RaidRushNew"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": 500,
+        "next": [
+            "RedDotClearRaidRushFlow",
+            "[JumpBack]CommonClickBlank"
+        ]
+    },
+    "RaidRushVisible": {
+        "desc": "突击狂潮入口可见",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    0,
+                    120,
+                    200,
+                    260
+                ],
+                "template": [
+                    "RedDotClear/RaidRush.png"
+                ]
+            }
+        }
+    },
+    "RaidRushNew": {
+        "desc": "突击狂潮入口有New角标",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": "RaidRushVisible",
+                "roi_offset": [
+                    17,
+                    -25,
+                    -7,
+                    15
+                ], // 向上扩展包住右上角 New 角标，不匹配底层限时领奖红点
+                "template": [
+                    "Common/New.png"
+                ]
+            }
+        }
+    },
+    "RedDotClearRaidRushFlow": {
+        "desc": "突击狂潮主界面清除角标",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "RaidRushEntered"
+                ]
+            }
+        },
+        "next": [
+            "[JumpBack]CommonClosePage", // 首次进入可能弹出获得奖章弹窗
+            "[JumpBack]RaidRushClickTrophyHallNew",
+            "[JumpBack]RaidRushClickChallengeNew",
+            "CommonGoBack"
+        ]
+    },
+    "RaidRushEntered": {
+        "desc": "处于突击狂潮界面",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    10,
+                    80,
+                    35
+                ],
+                "expected": [
+                    ".*突击狂潮.*"
+                ]
+            }
+        }
+    },
+    "RaidRushClickTrophyHallNew": {
+        "desc": "进入奖章展示馆清除角标",
+        "max_hit": 1, // 防止返回后角标异常残留时反复进出
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    550,
+                    445,
+                    50,
+                    40
+                ], // 限定奖章展示馆右上角角标区
+                "template": [
+                    "Common/New.png",
+                    "Common/New11×11.png"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    -30,
+                    30,
+                    0,
+                    0
+                ] // 左下偏移到奖章展示馆按钮主体
+            }
+        },
+        "post_wait_freezes": 500,
+        "next": [
+            "RaidRushTrophyHallFlow"
+        ]
+    },
+    "RaidRushTrophyHallFlow": {
+        "desc": "奖章展示馆跳过动画并返回",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    10,
+                    90,
+                    35
+                ],
+                "expected": [
+                    ".*奖章展示馆.*"
+                ]
+            }
+        },
+        "next": [
+            "[JumpBack]CommonSkipPlot", // 自动切换奖杯动画期间优先跳过
+            "CommonGoBack"
+        ]
+    },
+    "RaidRushClickChallengeNew": {
+        "desc": "进入挑战页面清除角标",
+        "max_hit": 1, // 防止返回后角标异常残留时反复进出
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    760,
+                    540,
+                    50,
+                    40
+                ], // 限定底部挑战按钮右上角角标区
+                "template": [
+                    "Common/New.png",
+                    "Common/New11×11.png"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    -60,
+                    20,
+                    0,
+                    0
+                ] // 左下偏移到挑战按钮主体
+            }
+        },
+        "post_wait_freezes": 500,
+        "next": [
+            "[JumpBack]CommonClosePage", // 首次进入可能弹出 RUSH POINT 说明弹窗
+            "RaidRushChallengeFlow"
+        ]
+    },
+    "RaidRushChallengeFlow": {
+        "desc": "挑战选择页直接返回",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    640,
+                    660,
+                    200,
+                    50
+                ], // 用底部专属按钮与左上角同名的主界面区分
+                "expected": [
+                    ".*突袭记录.*",
+                    ".*突袭排名.*"
+                ]
+            }
+        },
+        "next": [
+            "CommonGoBack"
+        ]
+    }
+}

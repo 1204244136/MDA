@@ -297,6 +297,7 @@
     "option.RedDotClearNotice.label": "Clear Notice Red Dots",
     "option.RedDotClearProfilePage.description": "Automatically claim titles",
     "option.RedDotClearProfilePage.label": "Clear Profile Page Red Dots",
+    "option.RedDotClearRaidRush.label": "Clear Raid Rush Red Dots",
     "option.RedDotClearRhythmGame.label": "Clear Rhythm Game Red Dots",
     "option.RedDotClearSubMenu.label": "Clear Submenu Red Dots",
     "option.SmallEventContent.SmallEventChallenge": "Challenge",
