@@ -12,7 +12,8 @@
                 "LimitedTimeRewardsFreeRecruit",
                 "LimitedTimeRewardsCostumeGacha",
                 "LimitedTimeRewardsVoltTrip",
-                "LimitedTimeRewardsNewYearBonus"
+                "LimitedTimeRewardsNewYearBonus",
+                "LimitedTimeRewardsRaidRush"
             ]
         }
     ],
@@ -101,6 +102,29 @@
                     "name": "No",
                     "pipeline_override": {
                         "LimitedTimeRewardsNewYearBonusMain": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "No"
+        },
+        "LimitedTimeRewardsRaidRush": {
+            "type": "switch",
+            "label": "$option.LimitedTimeRewardsRaidRush.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "LimitedTimeRewardsRaidRushMain": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "LimitedTimeRewardsRaidRushMain": {
                             "enabled": false
                         }
                     }

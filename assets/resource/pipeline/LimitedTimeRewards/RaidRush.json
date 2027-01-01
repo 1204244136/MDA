@@ -1,0 +1,256 @@
+{
+    "LimitedTimeRewardsRaidRushMain": {
+        "desc": "突击狂潮限时奖励入口",
+        "max_hit": 1,
+        "next": [
+            "LimitedTimeRewardsRaidRushEnterHall",
+            "[JumpBack]SceneEnterHall"
+        ]
+    },
+    "LimitedTimeRewardsRaidRushEnterHall": {
+        "desc": "突击狂潮限时奖励大厅入口",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CommonArkVisible"
+                ]
+            }
+        },
+        "next": [
+            "LimitedTimeRewardsRaidRushClickEntry",
+            "[JumpBack]RedDotClearClickMore",
+            "CommonEndTask"
+        ]
+    },
+    "LimitedTimeRewardsRaidRushClickEntry": {
+        "desc": "点击突击狂潮入口",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "RaidRushVisible",
+                    "LimitedTimeRewardsRaidRushBadge"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": 500,
+        "next": [
+            "LimitedTimeRewardsRaidRushFlow",
+            "[JumpBack]CommonClickBlank"
+        ]
+    },
+    "LimitedTimeRewardsRaidRushBadge": {
+        "desc": "突击狂潮入口有红点或New",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": "RaidRushVisible",
+                "roi_offset": [
+                    17,
+                    -25,
+                    -7,
+                    15
+                ], // New 会覆盖底层红点，须同时匹配两类角标
+                "template": [
+                    "Common/New.png",
+                    "Common/RedDot.png",
+                    "Common/RedDotSP.png"
+                ]
+            }
+        }
+    },
+    "LimitedTimeRewardsRaidRushFlow": {
+        "desc": "突击狂潮主界面领取奖励",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "RaidRushEntered"
+                ]
+            }
+        },
+        "next": [
+            "[JumpBack]CommonClosePage", // 首次进入可能弹出获得奖章弹窗
+            "[JumpBack]LimitedTimeRewardsRaidRushCheckIn",
+            "[JumpBack]LimitedTimeRewardsRaidRushAchievement",
+            "CommonGoBack"
+        ]
+    },
+    "LimitedTimeRewardsRaidRushCheckIn": {
+        "desc": "进入突击狂潮签到领取",
+        "max_hit": 1, // 防止返回后红点异常残留时反复进出
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    655,
+                    445,
+                    40,
+                    35
+                ], // 限定签到按钮右上角红点区
+                "template": [
+                    "Common/RedDot.png",
+                    "Common/RedDotSP.png",
+                    "Common/RedDot9x9.png"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    -30,
+                    30,
+                    0,
+                    0
+                ] // 左下偏移到签到按钮主体
+            }
+        },
+        "post_wait_freezes": 500,
+        "next": [
+            "LimitedTimeRewardsRaidRushCheckInFlow"
+        ]
+    },
+    "LimitedTimeRewardsRaidRushCheckInFlow": {
+        "desc": "突击狂潮签到页面",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    640,
+                    660,
+                    180,
+                    50
+                ], // 按钮文案在领前与领后均稳定可识
+                "expected": [
+                    ".*全部领取.*"
+                ]
+            }
+        },
+        "next": [
+            "[JumpBack]LimitedTimeRewardsRaidRushCheckInClaimAll",
+            "CommonGoBack"
+        ]
+    },
+    "LimitedTimeRewardsRaidRushCheckInClaimAll": {
+        "desc": "点击签到全部领取",
+        "max_hit": 1, // 只点一次避免灰态过渡帧误重试
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    650,
+                    665,
+                    160,
+                    35
+                ], // 用亮蓝底色区分可领取态与领完灰态
+                "lower": [
+                    0,
+                    100,
+                    190
+                ],
+                "upper": [
+                    255,
+                    255,
+                    255
+                ],
+                "count": 2000
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": 500,
+        "next": [
+            "[JumpBack]CommonConfirmReward",
+            "LimitedTimeRewardsRaidRushCheckInFlow"
+        ]
+    },
+    "LimitedTimeRewardsRaidRushAchievement": {
+        "desc": "进入突击狂潮达成奖励领取",
+        "max_hit": 1, // 防止返回后红点异常残留时反复进出
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    752,
+                    445,
+                    40,
+                    35
+                ], // 限定达成奖励按钮右上角红点区
+                "template": [
+                    "Common/RedDot.png",
+                    "Common/RedDotSP.png",
+                    "Common/RedDot9x9.png"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    -30,
+                    30,
+                    0,
+                    0
+                ] // 左下偏移到达成奖励按钮主体
+            }
+        },
+        "post_wait_freezes": 500,
+        "next": [
+            "LimitedTimeRewardsRaidRushAchievementFlow"
+        ]
+    },
+    "LimitedTimeRewardsRaidRushAchievementFlow": {
+        "desc": "突击狂潮达成奖励弹窗",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    580,
+                    75,
+                    130,
+                    35
+                ],
+                "expected": [
+                    ".*达成奖励.*"
+                ]
+            }
+        },
+        "next": [
+            "LimitedTimeRewardsRaidRushAchievementClaimAll",
+            "CommonClosePage"
+        ]
+    },
+    "LimitedTimeRewardsRaidRushAchievementClaimAll": {
+        "desc": "点击达成奖励全部领取",
+        "max_hit": 1,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    570,
+                    595,
+                    150,
+                    45
+                ],
+                "expected": [
+                    ".*全部领取.*"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": 500,
+        "next": [
+            "[JumpBack]CommonConfirmReward", // 领奖弹窗关闭后会自动退回主界面
+            "CommonClosePage",
+            "RaidRushEntered"
+        ]
+    }
+}
