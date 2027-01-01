@@ -103,6 +103,7 @@
 ## Pipeline 实测、识别与稳定性
 
 - **不尝试控制游戏**：目标进程若提权（`OpenProcess(PROCESS_QUERY_INFORMATION)` 被拒绝即属此类），普通会话的合成点击/按键不会生效，换控制器重试也没用。此时只做观测与离线实测（截图、`reco`、`crop`、`color`、OCR）；需要某个界面状态时请用户点一下，自己抓帧留证。
+- **本机调试优先后台截图**：使用 `maafw-live` 连接本机 NIKKE 做观测调试时，优先用 `Win32-Window`（`screencap: Background`，如 `--project assets --controller Win32-Window --hwnd <hwnd> --no-pretask`），可在游戏不聚焦的情况下稳定截取 `1280×720` 画面，避免 `Win32-Front`（`ScreenDC`）抢占前台焦点。仅在 `Win32-Window` 连接或截屏异常时再尝试其他控制器（`Win32-Window-Background` 的 `PrintWindow` 曾出现 `post_connection status=4000`）。
 - **识别方式按优先级选**：有文字的按钮用 OCR（如「全部使用」白/蓝两态都能识别，点文字有效）；通用图标先查 `Common/` 是否已有模板可复用（如 `Common/ConfirmWithFilledCircle.png`）；只有纯形状才做模板。
 - **模板只裁元素本身**：分类图标只裁字形（如 24×20 白色字形），不要把角标红点、数量文字等动态覆盖裁进去——带角标的版本实机匹配只有 0.5 左右。单帧自匹配 1.0 不代表跨位置稳，同一模板换一列可能只剩 0.9，必须跨帧、跨位置、跨状态实测。
 - **是否区分选中/未选中，先问它是否改变动作**：点击幂等就不需要状态分支；同一张未选中模板在选中态通常仍能高于默认阈值。若确需脱离默认阈值，只在行尾注释说明为何不用默认，不写实测分数；无充分理由不单独填 `threshold`。
