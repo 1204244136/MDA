@@ -47,8 +47,24 @@
             "DailyLoginRewardsFlow"
         ]
     },
+    "DailyLoginClosePopup": {
+        "desc": "关闭登录签到弹窗", // 供进入大厅时跳过弹窗，不提前触发全部领取
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "DailyLoginClaimAllButtonVisible"
+                ]
+            }
+        },
+        "next": [
+            "CommonClosePage",
+            "CommonClickHomeButton",
+            "CommonClickBlank"
+        ]
+    },
     "DailyLoginRewardsFlow": {
-        "desc": "登录奖励页面处理，供主动进入和登录弹出复用",
+        "desc": "主动进入后处理登录奖励领取与关闭",
         "recognition": {
             "type": "And",
             "param": {

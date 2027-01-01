@@ -426,7 +426,7 @@
             "[JumpBack]LoginConfirmServer",
             "[JumpBack]LoginConfirmDownload",
             "[JumpBack]LoginConfirmLogin",
-            "[JumpBack]DailyLoginRewardsFlow",
+            "[JumpBack]DailyLoginClosePopup", // 登录弹出时只关闭弹窗，领取交给每日奖励任务
             "[JumpBack]CommonClickHomeButton",
             "[JumpBack]CommonSkipPlot",
             "[JumpBack]CommonCloseSale",
@@ -581,7 +581,7 @@
         },
         "post_wait_freezes": 500,
         "next": [
-            "[JumpBack]DailyLoginRewardsFlow", //登录后的签到页可能晚于铃铛图标加载完成
+            "[JumpBack]DailyLoginClosePopup", // 登录后的签到页可能晚于铃铛图标加载完成，只关闭不提前领取
             "CommonFreeStateFlow",
             "CommonClickFreeState", //兜底
             "[JumpBack]CommonCloseSale",
