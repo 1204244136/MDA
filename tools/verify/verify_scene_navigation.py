@@ -857,10 +857,16 @@ def check_behaviors(run):
     count += 1
 
     assert run.run("AccountNurturingMain", "hall", visible={"CommonOutpostRedDotVisible"}) == SUCCEEDED, run.completed
-    assert run.actions.count("__ScenePrivateClickOutpost") == 2, run.actions
+    assert run.page == "outpost" and run.actions == ["AccountNurturingMain", "__ScenePrivateClickOutpost"], run.actions
+    assert "SceneEnterOutpost" in run.completed and "SceneEnterOutpostOnRedDot" not in run.completed, run.completed
+    count += 1
+
+    nurturing_no_recycle = option_overrides("AccountNurturing.json", AccountNurturingRecycleRoomUpgrade="No")
+    assert run.run("AccountNurturingMain", "hall", visible={"CommonOutpostRedDotVisible"}, extra=nurturing_no_recycle) == SUCCEEDED, run.completed
+    assert run.page == "outpost" and run.actions == ["AccountNurturingMain", "__ScenePrivateClickOutpost"], run.actions
     assert "SceneEnterOutpostOnRedDot" in run.completed, run.completed
     count += 1
-    print("[PASS] 同步器在大厅无前哨角标时不进前哨基地，循环室无角标时仍直接进入前哨检查")
+    print("[PASS] 同步器在大厅无前哨角标时不进前哨基地，账号养成仅进一次前哨并由同步器复用")
 
     # 清除指挥中心红点：大厅前哨基地无红点/New 时直接跳过，不进入前哨基地；有角标时才进场。
     assert run.run("RedDotClearCommandCenter", "hall") == SUCCEEDED, run.completed

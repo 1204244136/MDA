@@ -15,10 +15,10 @@
         "desc": "账号养成编排，各子任务自行恢复最近入口",
         "next": [
             "[JumpBack]AccountNurturingCharacterBreakthrough",
-            "[JumpBack]AccountNurturingSynchroDeviceEnhance",
+            "[JumpBack]AccountNurturingSocialPointRecruit",
             "[JumpBack]AccountNurturingCubeEnhancement",
             "[JumpBack]AccountNurturingRecycleRoomUpgrade",
-            "[JumpBack]AccountNurturingSocialPointRecruit",
+            "[JumpBack]AccountNurturingSynchroDeviceEnhance",
             "CommonEndTask"
         ]
     }
