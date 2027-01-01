@@ -96,6 +96,9 @@
             "cases": [
                 {
                     "name": "Yes",
+                    "option": [
+                        "RedDotClearProfilePageClaimTitle"
+                    ],
                     "pipeline_override": {
                         "RedDotClearProfilePage": {
                             "enabled": true
@@ -111,6 +114,29 @@
                     }
                 }
             ]
+        },
+        "RedDotClearProfilePageClaimTitle": {
+            "type": "switch",
+            "label": "$option.RedDotClearProfilePageClaimTitle.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "RedDotClearClickProfileTitle": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "RedDotClearClickProfileTitle": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
         },
         "RedDotClearArchives": {
             "type": "switch",
