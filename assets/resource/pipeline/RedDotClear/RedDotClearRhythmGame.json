@@ -111,11 +111,212 @@
         "next": [
             "CommonConfirmAction", // 须置于弹窗关闭之前，避免退出确认框被点空白取消
             "[JumpBack]RedDotClearRhythmGameClickBlank",
+            "[JumpBack]RhythmGameClickShopNew",
+            "[JumpBack]RhythmGameClickStageDecorNew",
             "[JumpBack]RhythmGameClickLargeNEW",
             "[JumpBack]RhythmGameClickSmallNEW",
             "[JumpBack]RhythmGameSwipeUp",
             "[JumpBack]CommonGoBack"
         ]
+    },
+    "RhythmGameClickShopNew": {
+        "desc": "进入音游商店清除角标",
+        "max_hit": 1, // 防止返回后角标异常残留时反复进出
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    1220,
+                    130,
+                    60,
+                    50
+                ], // 限定右侧商店按钮角标区
+                "template": [
+                    "Common/New.png"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    -20,
+                    20,
+                    0,
+                    0
+                ] // 左下偏移到商店图标主体
+            }
+        },
+        "post_wait_freezes": 500,
+        "next": [
+            "RhythmGameAlbumShopFlow"
+        ]
+    },
+    "RhythmGameAlbumShopFlow": {
+        "desc": "音游专辑礼包商店返回",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    540,
+                    20,
+                    220,
+                    50
+                ], // 商店页同样有 SORT 按钮，须用顶部标题与主界面区分
+                "expected": [
+                    ".*专辑礼包商店.*"
+                ]
+            }
+        },
+        "next": [
+            "CommonGoBack"
+        ]
+    },
+    "RhythmGameClickStageDecorNew": {
+        "desc": "进入舞台装饰清除角标",
+        "max_hit": 1, // 防止返回后角标异常残留时反复进出
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    1220,
+                    198,
+                    60,
+                    50
+                ], // 限定右侧舞台装饰按钮角标区
+                "template": [
+                    "Common/New.png"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    -20,
+                    20,
+                    0,
+                    0
+                ] // 左下偏移到舞台装饰图标主体
+            }
+        },
+        "post_wait_freezes": 500,
+        "next": [
+            "RhythmGameStageDecorFlow"
+        ]
+    },
+    "RhythmGameStageDecorFlow": {
+        "desc": "遍历舞台装饰带角标标签页",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    10,
+                    100,
+                    35
+                ],
+                "expected": [
+                    ".*舞台装饰.*"
+                ]
+            }
+        },
+        "next": [
+            "[JumpBack]RhythmGameDecorClickBackgroundTab",
+            "[JumpBack]RhythmGameDecorClickCharacterTab",
+            "[JumpBack]RhythmGameDecorClickNoteTab",
+            "CommonGoBack"
+        ]
+    },
+    "RhythmGameDecorClickBackgroundTab": {
+        "desc": "点击舞台装饰背景标签页",
+        "max_hit": 1, // 切换标签页后角标在返回主界面前不会消失，须限次避免死循环
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    440,
+                    310,
+                    135,
+                    50
+                ],
+                "template": [
+                    "Common/New.png"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    -20,
+                    15,
+                    0,
+                    0
+                ] // 左下偏移到标签页按钮主体
+            }
+        },
+        "post_wait_freezes": 300
+    },
+    "RhythmGameDecorClickCharacterTab": {
+        "desc": "点击舞台装饰角色标签页",
+        "max_hit": 1, // 切换标签页后角标在返回主界面前不会消失，须限次避免死循环
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    575,
+                    310,
+                    135,
+                    50
+                ],
+                "template": [
+                    "Common/New.png"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    -20,
+                    15,
+                    0,
+                    0
+                ] // 左下偏移到标签页按钮主体
+            }
+        },
+        "post_wait_freezes": 300
+    },
+    "RhythmGameDecorClickNoteTab": {
+        "desc": "点击舞台装饰音符标签页",
+        "max_hit": 1, // 切换标签页后角标在返回主界面前不会消失，须限次避免死循环
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    710,
+                    310,
+                    135,
+                    50
+                ],
+                "template": [
+                    "Common/New.png"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    -20,
+                    15,
+                    0,
+                    0
+                ] // 左下偏移到标签页按钮主体
+            }
+        },
+        "post_wait_freezes": 300
     },
     "RhythmGameEntered": {
         "desc": "处于音游界面",
