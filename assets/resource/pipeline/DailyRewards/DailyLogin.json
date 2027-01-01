@@ -131,20 +131,34 @@
         ]
     },
     "DailyLoginRewardsClaimed": {
-        "desc": "登录奖励已领完，全部领取文字为灰色",
+        "desc": "登录奖励已领完，全部领取为禁用态", // 多段区间兼容中性灰与暗褐金禁用文字，避免换主题失配
         "recognition": {
             "type": "ColorMatch",
             "param": {
                 "roi": "DailyLoginClaimAllButtonVisible",
                 "lower": [
-                    100,
-                    100,
-                    100
+                    [
+                        100,
+                        100,
+                        100
+                    ], // 中性灰禁用态，如 COZY ROZY X-MAS
+                    [
+                        90,
+                        80,
+                        70
+                    ] // 暗褐灰禁用文字，如 Schedule in the Ark
                 ],
                 "upper": [
-                    180,
-                    180,
-                    180
+                    [
+                        180,
+                        180,
+                        180
+                    ],
+                    [
+                        140,
+                        130,
+                        105
+                    ]
                 ],
                 "count": 100
             }
