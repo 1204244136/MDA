@@ -10,6 +10,7 @@
             ],
             "option": [
                 "LimitedTimeRewardsFreeRecruit",
+                "LimitedTimeRewardsCostumeGacha",
                 "LimitedTimeRewardsVoltTrip",
                 "LimitedTimeRewardsNewYearBonus"
             ]
@@ -32,6 +33,29 @@
                     "name": "No",
                     "pipeline_override": {
                         "LimitedTimeRewardsFreeRecruitMain": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ]
+        },
+        "LimitedTimeRewardsCostumeGacha": {
+            "type": "switch",
+            "label": "$option.LimitedTimeRewardsCostumeGacha.label",
+            "description": "$option.LimitedTimeRewardsCostumeGacha.description",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "LimitedTimeRewardsCostumeGachaMain": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "LimitedTimeRewardsCostumeGachaMain": {
                             "enabled": false
                         }
                     }

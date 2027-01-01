@@ -1,13 +1,13 @@
 {
-    "RedDotClearCostumeGacha": {
-        "desc": "清除时装抽取红点",
+    "LimitedTimeRewardsCostumeGachaMain": {
+        "desc": "时装抽取入口",
         "max_hit": 1,
         "next": [
-            "RedDotClearCostumeGachaEnterHall",
+            "LimitedTimeRewardsCostumeGachaEnterHall",
             "[JumpBack]CommonReturnHall"
         ]
     },
-    "RedDotClearCostumeGachaEnterHall": {
+    "LimitedTimeRewardsCostumeGachaEnterHall": {
         "desc": "时装抽取入口",
         "recognition": {
             "type": "And",
@@ -18,11 +18,11 @@
             }
         },
         "next": [
-            "RedDotClearCostumeGachaClickEntry",
+            "LimitedTimeRewardsCostumeGachaClickEntry",
             "CommonEndTask"
         ]
     },
-    "RedDotClearCostumeGachaClickEntry": {
+    "LimitedTimeRewardsCostumeGachaClickEntry": {
         "desc": "点击时装抽取红点",
         "recognition": {
             "type": "And",
@@ -46,7 +46,7 @@
             ]
         },
         "next": [
-            "RedDotClearCostumeGachaFlow"
+            "LimitedTimeRewardsCostumeGachaFlow"
         ]
     },
     "CostumeGachaVisible": {
@@ -61,7 +61,7 @@
                     260
                 ],
                 "template": [
-                    "RedDotClear/CostumeGacha.png"
+                    "LimitedTimeRewards/CostumeGacha/CostumeGacha.png"
                 ],
                 "threshold": 0.8
             }
@@ -86,7 +86,7 @@
             }
         }
     },
-    "RedDotClearCostumeGachaFlow": {
+    "LimitedTimeRewardsCostumeGachaFlow": {
         "desc": "时装抽取流程", // 每次切换时装重入，有票券商店红点先领免费票，无红点直接抽取
         "recognition": {
             "type": "OCR",
@@ -316,7 +316,7 @@
             "rate_limit": 200
         },
         "next": [
-            "RedDotClearCostumeGachaFlow"
+            "LimitedTimeRewardsCostumeGachaFlow"
         ]
     },
     "CostumeGachaNextArrowVisible": {
@@ -331,7 +331,7 @@
                     36
                 ],
                 "template": [
-                    "RedDotClear/CostumeGachaNextArrow.png"
+                    "LimitedTimeRewards/CostumeGacha/CostumeGachaNextArrow.png"
                 ]
             }
         }

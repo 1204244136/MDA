@@ -14,7 +14,6 @@
                 "RedDotClearSubMenu",
                 "RedDotClearProfilePage",
                 "RedDotClearArchives",
-                "RedDotClearCostumeGacha",
                 "RedDotClearRhythmGame",
                 "RedDotClearRaidRush",
                 "RedDotClearBlaBla",
@@ -129,29 +128,6 @@
                     "name": "No",
                     "pipeline_override": {
                         "RedDotClearArchives": {
-                            "enabled": false
-                        }
-                    }
-                }
-            ]
-        },
-        "RedDotClearCostumeGacha": {
-            "type": "switch",
-            "label": "$option.RedDotClearCostumeGacha.label",
-            "description": "$option.RedDotClearCostumeGacha.description",
-            "cases": [
-                {
-                    "name": "Yes",
-                    "pipeline_override": {
-                        "RedDotClearCostumeGacha": {
-                            "enabled": true
-                        }
-                    }
-                },
-                {
-                    "name": "No",
-                    "pipeline_override": {
-                        "RedDotClearCostumeGacha": {
                             "enabled": false
                         }
                     }
