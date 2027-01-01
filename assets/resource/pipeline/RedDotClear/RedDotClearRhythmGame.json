@@ -77,17 +77,26 @@
         }
     },
     "RedDotClearRhythmGameClickBlank": {
-        "desc": "音游流点击空白",
-        "max_hit": 10,
+        "desc": "关闭音游弹窗遮罩",
+        "max_hit": 10, // 限制点空白重试次数，避免无法点击关闭的弹窗死循环
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "RhythmGamePopupVisible"
+                ]
+            }
+        },
         "action": {
             "type": "Click",
             "param": {
                 "target": [
                     150,
                     650
-                ]
+                ] // 避开居中弹窗卡片、左下返回与快捷键提示，落在暗遮罩空白区
             }
-        }
+        },
+        "post_wait_freezes": 500 // 等弹窗淡出或下一层宣传弹窗切换稳定
     },
     "RedDotClearRhythmGameFlow": {
         "desc": "音游流程",
@@ -100,7 +109,8 @@
             }
         },
         "next": [
-            "CommonConfirmAction",
+            "CommonConfirmAction", // 须置于弹窗关闭之前，避免退出确认框被点空白取消
+            "[JumpBack]RedDotClearRhythmGameClickBlank",
             "[JumpBack]RhythmGameClickLargeNEW",
             "[JumpBack]RhythmGameClickSmallNEW",
             "[JumpBack]RhythmGameSwipeUp",
@@ -120,6 +130,43 @@
                 ],
                 "expected": [
                     ".*SORT.*"
+                ]
+            }
+        }
+    },
+    "RhythmGamePopupDimmed": {
+        "desc": "音游按钮区被暗遮罩覆盖",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    1180,
+                    632,
+                    90,
+                    20
+                ], // 仅框右下角固定按钮内部底色，避开背景装饰与换肤干扰
+                "lower": [
+                    0,
+                    0,
+                    0
+                ],
+                "upper": [
+                    120,
+                    120,
+                    120
+                ],
+                "count": 1000
+            }
+        }
+    },
+    "RhythmGamePopupVisible": {
+        "desc": "音游界面存在弹窗遮罩",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "RhythmGameEntered", // 须同时确认在音游界面，排除黑屏过渡帧误判
+                    "RhythmGamePopupDimmed"
                 ]
             }
         }
