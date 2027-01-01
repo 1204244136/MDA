@@ -106,7 +106,7 @@
     },
     "DailyRewardsMissionClaimAll": {
         "desc": "任务奖励领取",
-        "max_hit": 6, // 蓝态重试上限，点击不生效时不再无限自环
+        "max_hit": 12, // 四页签可能各有两段领取，预留足额重试次数且避免无限自环
         "recognition": {
             "type": "ColorMatch",
             "param": {
